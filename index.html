@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國中資訊科技課程學習網</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts (Noto Sans TC) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 載入 Font Awesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #1E293B;
+        }
+        /* 當前選中分頁的底部高亮樣式 */
+        .tab-active {
+            border-bottom: 4px solid #2563EB;
+            color: #2563EB;
+            font-weight: 700;
+            background-color: #EFF6FF;
+        }
+        /* 隱藏水平捲軸但保留手機版滑動功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頂部標題與導覽列 -->
+    <header class="bg-white shadow-sm sticky top-0 z-30 border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white text-xl shadow-md">
+                    <i class="fa-solid fa-laptop-code"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-wide text-slate-800">資訊科技課程學習網</h1>
+                    <p class="text-xs text-slate-500">分年段數位學習資源與實作任務平台</p>
+                </div>
+            </div>
+            <div class="text-xs text-slate-400 hidden sm:block">
+                請點選下方分頁切換對應年段課程
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             【教學備忘 1 / 3】：新增分頁按鈕區
+             若未來要新增第 6 個分頁，請複製下方任一 <button> 區塊，並注意：
+             1. 修改 onclick="switchTab('新分頁ID')" 中的名稱（需與下方內容區 ID 對應）
+             2. 修改 id="tab-新分頁ID"
+             3. 修改按鈕顯示的圖示與文字
+             ===================================================================== -->
+        <nav class="bg-white border-t border-slate-100 overflow-x-auto no-scrollbar">
+            <div class="max-w-6xl mx-auto px-4 flex space-x-1 sm:space-x-2 min-w-max" id="nav-tabs">
+                
+                <!-- 分頁按鈕 1：七年級 -->
+                <button onclick="switchTab('grade7')" id="tab-grade7" class="tab-btn py-3.5 px-4 text-sm sm:text-base transition-all flex items-center gap-2 rounded-t-lg tab-active">
+                    <i class="fa-solid fa-seedling text-emerald-500"></i>
+                    <span>七年級</span>
+                </button>
+
+                <!-- 分頁按鈕 2：八年級 -->
+                <button onclick="switchTab('grade8')" id="tab-grade8" class="tab-btn py-3.5 px-4 text-sm sm:text-base transition-all flex items-center gap-2 rounded-t-lg text-slate-600 hover:bg-slate-50">
+                    <i class="fa-solid fa-cubes text-blue-500"></i>
+                    <span>八年級</span>
+                </button>
+
+                <!-- 分頁按鈕 3：九年級 -->
+                <button onclick="switchTab('grade9')" id="tab-grade9" class="tab-btn py-3.5 px-4 text-sm sm:text-base transition-all flex items-center gap-2 rounded-t-lg text-slate-600 hover:bg-slate-50">
+                    <i class="fa-solid fa-microchip text-purple-500"></i>
+                    <span>九年級</span>
+                </button>
+
+                <!-- 分頁按鈕 4：程式競賽 -->
+                <button onclick="switchTab('contest')" id="tab-contest" class="tab-btn py-3.5 px-4 text-sm sm:text-base transition-all flex items-center gap-2 rounded-t-lg text-slate-600 hover:bg-slate-50">
+                    <i class="fa-solid fa-trophy text-amber-500"></i>
+                    <span>程式競賽</span>
+                </button>
+
+                <!-- 分頁按鈕 5：其他 -->
+                <button onclick="switchTab('other')" id="tab-other" class="tab-btn py-3.5 px-4 text-sm sm:text-base transition-all flex items-center gap-2 rounded-t-lg text-slate-600 hover:bg-slate-50">
+                    <i class="fa-solid fa-folder-open text-rose-500"></i>
+                    <span>其他</span>
+                </button>
+
+                <!-- 👉【在此處貼上新的分頁按鈕 <button>】👈 -->
+
+            </div>
+        </nav>
+    </header>
+
+    <!-- 主要內容區塊 -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8">
+
+        <!-- =====================================================================
+             【教學備忘 2 / 3】：新增分頁內容面板區
+             若未來要新增第 6 個分頁的內容，請複製下方任一 <section> 區塊，並注意：
+             1. id 必須命名為 "panel-新分頁ID"（與上方按鈕的 switchTab('新分頁ID') 一致）
+             2. 務必保留 class="tab-panel hidden"（預設隱藏，點擊分頁時才會顯示）
+             ===================================================================== -->
+
+        <!-- ==================== 分頁內容 1：七年級 ==================== -->
+        <section id="panel-grade7" class="tab-panel space-y-6">
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-500 rounded-2xl p-6 text-white shadow-sm">
+                <span class="text-xs font-bold bg-white/20 px-3 py-1 rounded-full">七年級資訊科技</span>
+                <h2 class="text-2xl font-black mt-2">數位生活與視覺化程式設計基礎</h2>
+                <p class="text-emerald-50 text-sm mt-1">認識資訊系統運作、資安素養，並透過 Scratch 建立基礎運算思維。</p>
+            </div>
+
+            <!-- 課程卡片網格（可依需求複製卡片增加單元） -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 單元卡片 1 -->
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">單元一</span>
+                            <i class="fa-solid fa-desktop text-slate-400"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">電腦硬體與作業系統</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">認識輸入、處理、輸出與儲存單元，了解雲端運算與日常檔案管理技巧。</p>
+                    </div>
+                    <a href="#" class="mt-5 inline-flex items-center justify-center w-full py-2.5 px-4 bg-slate-100 hover:bg-emerald-600 text-slate-700 hover:text-white font-bold text-sm rounded-lg transition">
+                        進入課程講義 <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+
+                <!-- 單元卡片 2 -->
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">單元二</span>
+                            <i class="fa-solid fa-cat text-slate-400"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">Scratch 動畫與互動遊戲</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">學習座標移動、事件廣播、重複迴圈與條件判斷，打造第一個互動小遊戲。</p>
+                    </div>
+                    <a href="#" class="mt-5 inline-flex items-center justify-center w-full py-2.5 px-4 bg-slate-100 hover:bg-emerald-600 text-slate-700 hover:text-white font-bold text-sm rounded-lg transition">
+                        進入實作任務 <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+
+                <!-- 單元卡片 3 -->
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">單元三</span>
+                            <i class="fa-solid fa-shield-halved text-slate-400"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">資訊安全與數位素養</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">建立強密碼觀念、防範網路詐騙、認識創用 CC 授權與網路著作權。</p>
+                    </div>
+                    <a href="#" class="mt-5 inline-flex items-center justify-center w-full py-2.5 px-4 bg-slate-100 hover:bg-emerald-600 text-slate-700 hover:text-white font-bold text-sm rounded-lg transition">
+                        進入測驗練習 <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 分頁內容 2：八年級 ==================== -->
+        <section id="panel-grade8" class="tab-panel hidden space-y-6">
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-6 text-white shadow-sm">
+                <span class="text-xs font-bold bg-white/20 px-3 py-1 rounded-full">八年級資訊科技</span>
+                <h2 class="text-2xl font-black mt-2">演算法思維與結構化程式設計</h2>
+                <p class="text-blue-100 text-sm mt-1">運用變數、清單（陣列）與巢狀迴圈，解決生活中的邏輯與數學問題。</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">專題挑戰</span>
+                            <i class="fa-solid fa-puzzle-piece text-slate-400"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">Scratch 素養挑戰賽（五道任務）</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">包含手搖飲價目矩陣、高鐵日期防呆、質數掃描、50強排序與無人機三角函數定位。</p>
+                    </div>
+                    <!-- 可將 href 改為您剛剛建立的 scratch_challenges.html 檔案路徑 -->
+                    <a href="scratch_challenges.html" class="mt-5 inline-flex items-center justify-center w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-lg transition">
+                        開啟素養挑戰網頁 <i class="fa-solid fa-arrow-up-right-from-square ml-2"></i>
+                    </a>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">演算法</span>
+                            <i class="fa-solid fa-arrow-down-1-9 text-slate-400"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">搜尋與排序演算法</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">比較循序搜尋與二分搜尋的效率差異，並動手實作氣泡排序法。</p>
+                    </div>
+                    <a href="#" class="mt-5 inline-flex items-center justify-center w-full py-2.5 px-4 bg-slate-100 hover:bg-blue-600 text-slate-700 hover:text-white font-bold text-sm rounded-lg transition">
+                        進入課程講義 <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 分頁內容 3：九年級 ==================== -->
+        <section id="panel-grade9" class="tab-panel hidden space-y-6">
+            <div class="bg-gradient-to-r from-purple-600 to-fuchsia-600 rounded-2xl p-6 text-white shadow-sm">
+                <span class="text-xs font-bold bg-white/20 px-3 py-1 rounded-full">九年級資訊科技</span>
+                <h2 class="text-2xl font-black mt-2">文字型程式語言、AI 應用與專題製作</h2>
+                <p class="text-purple-100 text-sm mt-1">從積木邁向 Python / C++ 語法，探索人工智慧與資料分析的奧秘。</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-purple-600 bg-purple-50 px-2.5 py-1 rounded-md">語言銜接</span>
+                            <i class="fa-brands fa-python text-slate-400"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">Python 基礎語法與資料處理</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">學習輸入輸出、串列（List）操作與函式模組，體驗文字型程式的開發速度。</p>
+                    </div>
+                    <a href="#" class="mt-5 inline-flex items-center justify-center w-full py-2.5 px-4 bg-slate-100 hover:bg-purple-600 text-slate-700 hover:text-white font-bold text-sm rounded-lg transition">
+                        進入課程講義 <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-purple-600 bg-purple-50 px-2.5 py-1 rounded-md">新興科技</span>
+                            <i class="fa-solid fa-robot text-slate-400"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">人工智慧與機器學習體驗</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">利用 Teachable Machine 訓練影像與聲音辨識模型，探討生成式 AI 的倫理議題。</p>
+                    </div>
+                    <a href="#" class="mt-5 inline-flex items-center justify-center w-full py-2.5 px-4 bg-slate-100 hover:bg-purple-600 text-slate-700 hover:text-white font-bold text-sm rounded-lg transition">
+                        進入實作任務 <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 分頁內容 4：程式競賽 ==================== -->
+        <section id="panel-contest" class="tab-panel hidden space-y-6">
+            <div class="bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl p-6 text-white shadow-sm">
+                <span class="text-xs font-bold bg-white/20 px-3 py-1 rounded-full">選手培訓專區</span>
+                <h2 class="text-2xl font-black mt-2">C++ 演算法培訓與解題競賽</h2>
+                <p class="text-amber-50 text-sm mt-1">針對 ZeroJudge 基礎題庫、APCS 大學程式設計先修檢測與貓咪盃競賽進行特訓。</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-md">C++ 特訓</span>
+                            <i class="fa-solid fa-terminal text-slate-400"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">ZeroJudge 高頻經典題單</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">精選 a009 解碼器、a015 矩陣翻轉、c294 三角形辨別、e286 籃球比賽與 a058 MOD3。</p>
+                    </div>
+                    <a href="#" class="mt-5 inline-flex items-center justify-center w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm rounded-lg transition">
+                        查看題單與測資 <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-md">APCS 檢定</span>
+                            <i class="fa-solid fa-award text-slate-400"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">APCS 觀念題與實作題攻略</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">歷屆考古題解析、時間複雜度估算與常見邊界測資陷阱整理。</p>
+                    </div>
+                    <a href="#" class="mt-5 inline-flex items-center justify-center w-full py-2.5 px-4 bg-slate-100 hover:bg-amber-500 text-slate-700 hover:text-white font-bold text-sm rounded-lg transition">
+                        前往練習區 <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 分頁內容 5：其他 ==================== -->
+        <section id="panel-other" class="tab-panel hidden space-y-6">
+            <div class="bg-gradient-to-r from-rose-500 to-pink-600 rounded-2xl p-6 text-white shadow-sm">
+                <span class="text-xs font-bold bg-white/20 px-3 py-1 rounded-full">延伸學習與工具箱</span>
+                <h2 class="text-2xl font-black mt-2">常用線上工具、社團活動與自學資源</h2>
+                <p class="text-rose-100 text-sm mt-1">免安裝軟體即可在瀏覽器上寫程式、繪圖與進行打字練習的實用連結。</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-md">線上工具</span>
+                            <i class="fa-solid fa-keyboard text-slate-400"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">中英文打字速度檢測</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">訓練盲打指法與程式符號輸入速度，提升寫程式與報告的效率。</p>
+                    </div>
+                    <a href="#" class="mt-5 inline-flex items-center justify-center w-full py-2.5 px-4 bg-slate-100 hover:bg-rose-600 text-slate-700 hover:text-white font-bold text-sm rounded-lg transition">
+                        前往練習網站 <i class="fa-solid fa-arrow-up-right-from-square ml-2"></i>
+                    </a>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-md">自學平台</span>
+                            <i class="fa-solid fa-gamepad text-slate-400"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">Code.org 與 PaGamO 任務</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">透過闖關遊戲複習資訊科技學科知識與運算思維。</p>
+                    </div>
+                    <a href="#" class="mt-5 inline-flex items-center justify-center w-full py-2.5 px-4 bg-slate-100 hover:bg-rose-600 text-slate-700 hover:text-white font-bold text-sm rounded-lg transition">
+                        前往平台 <i class="fa-solid fa-arrow-up-right-from-square ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 👉【在此處貼上新的分頁內容 <section id="panel-新分頁ID" class="tab-panel hidden space-y-6"> ... </section>】👈 -->
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-400">
+        國中資訊科技教學網 ｜ 歡迎同學多加利用線上資源自主學習
+    </footer>
+
+    <script>
+        /**
+         * =====================================================================
+         * 【教學備忘 3 / 3】：分頁切換控制程式（自動運作，無需修改！）
+         * 只要上方按鈕的 onclick="switchTab('名稱')" 與 id="tab-名稱"
+         * 以及下方內容區塊的 id="panel-名稱" 命名規則一致，此函式就會自動抓到新分頁！
+         * =====================================================================
+         */
+        function switchTab(tabId) {
+            // 1. 隱藏所有分頁內容面板
+            const allPanels = document.querySelectorAll('.tab-panel');
+            allPanels.forEach(panel => {
+                panel.classList.add('hidden');
+            });
+
+            // 2. 重設所有分頁按鈕的樣式為「未選中」
+            const allTabs = document.querySelectorAll('.tab-btn');
+            allTabs.forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+            });
+
+            // 3. 顯示使用者點擊的那個分頁內容
+            const targetPanel = document.getElementById('panel-' + tabId);
+            if (targetPanel) {
+                targetPanel.classList.remove('hidden');
+            }
+
+            // 4. 將使用者點擊的按鈕設為「高亮選中狀態」
+            const targetTab = document.getElementById('tab-' + tabId);
+            if (targetTab) {
+                targetTab.classList.add('tab-active');
+                targetTab.classList.remove('text-slate-600', 'hover:bg-slate-50');
+            }
+        }
+    </script>
+</body>
+</html>

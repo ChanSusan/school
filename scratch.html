@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scratch 程式設計素養挑戰賽</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts (Noto Sans TC & JetBrains Mono) -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 載入 Font Awesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        scratch: {
+                            orange: '#FF8C1A',
+                            blue: '#4C97FF',
+                            purple: '#9966FF',
+                            green: '#59C059',
+                            yellow: '#FFBF00',
+                            red: '#FF6680'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂捲軸與動畫效果 */
+        body {
+            background-color: #F8FAFC;
+            color: #1E293B;
+        }
+        .scratch-block {
+            box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+            transition: transform 0.15s ease;
+        }
+        .scratch-block:hover {
+            transform: translateY(-2px);
+        }
+        .tab-active {
+            border-bottom: 4px solid #FF8C1A;
+            color: #FF8C1A;
+            font-weight: 700;
+        }
+        /* 隱藏捲軸但保留功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-scratch-orange flex items-center justify-center text-white text-xl font-black shadow-md">
+                    <i class="fa-solid fa-cat"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-wide">程式設計素養挑戰賽</h1>
+                    <p class="text-xs text-slate-300">用 Scratch 邏輯解決真實世界難題</p>
+                </div>
+            </div>
+            
+            <!-- 進度統計徽章 -->
+            <div class="flex items-center gap-3 bg-slate-800/80 px-4 py-2 rounded-full border border-slate-700">
+                <span class="text-xs text-slate-300">挑戰進度：</span>
+                <div class="flex gap-1.5" id="progress-dots">
+                    <!-- 由 JS 動態生成進度點 -->
+                </div>
+                <span class="text-xs font-bold text-scratch-orange ml-1" id="progress-text">0 / 5 完成</span>
+            </div>
+        </div>
+
+        <!-- 任務切換分頁列 -->
+        <nav class="bg-white text-slate-600 border-b border-slate-200 overflow-x-auto no-scrollbar">
+            <div class="max-w-6xl mx-auto px-4 flex space-x-2 sm:space-x-6 min-w-max" id="nav-tabs">
+                <button onclick="switchTab(0)" class="py-3 px-2 text-sm sm:text-base transition-colors flex items-center gap-2 tab-active" id="tab-0">
+                    <span class="w-6 h-6 rounded-full bg-orange-100 text-scratch-orange text-xs flex items-center justify-center font-bold">1</span>
+                    手搖飲價目矩陣
+                </button>
+                <button onclick="switchTab(1)" class="py-3 px-2 text-sm sm:text-base transition-colors flex items-center gap-2 hover:text-slate-900" id="tab-1">
+                    <span class="w-6 h-6 rounded-full bg-blue-100 text-scratch-blue text-xs flex items-center justify-center font-bold">2</span>
+                    高鐵日期檢查器
+                </button>
+                <button onclick="switchTab(2)" class="py-3 px-2 text-sm sm:text-base transition-colors flex items-center gap-2 hover:text-slate-900" id="tab-2">
+                    <span class="w-6 h-6 rounded-full bg-purple-100 text-scratch-purple text-xs flex items-center justify-center font-bold">3</span>
+                    質數安全頻道
+                </button>
+                <button onclick="switchTab(3)" class="py-3 px-2 text-sm sm:text-base transition-colors flex items-center gap-2 hover:text-slate-900" id="tab-3">
+                    <span class="w-6 h-6 rounded-full bg-green-100 text-scratch-green text-xs flex items-center justify-center font-bold">4</span>
+                    電競50強排行榜
+                </button>
+                <button onclick="switchTab(4)" class="py-3 px-2 text-sm sm:text-base transition-colors flex items-center gap-2 hover:text-slate-900" id="tab-4">
+                    <span class="w-6 h-6 rounded-full bg-rose-100 text-scratch-red text-xs flex items-center justify-center font-bold">5</span>
+                    無人機座標定位
+                </button>
+                <button onclick="switchTab(5)" class="py-3 px-2 text-sm sm:text-base transition-colors flex items-center gap-2 hover:text-slate-900 bg-amber-50/70 rounded-t-lg" id="tab-5">
+                    <i class="fa-solid fa-compass-drafting text-amber-500"></i>
+                    <span class="font-bold text-amber-700">數學小教室：sin 與 cos</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 主要內容區塊 -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+        
+        <!-- 任務 1：手搖飲店的加料價目矩陣 -->
+        <section id="panel-0" class="task-panel space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-orange-500 to-amber-500 px-6 py-4 text-white flex justify-between items-center">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">任務一｜巢狀迴圈應用</span>
+                        <h2 class="text-xl sm:text-2xl font-black mt-1">手搖飲店的「加料價目矩陣」</h2>
+                    </div>
+                    <i class="fa-solid fa-mug-hot text-4xl opacity-80"></i>
+                </div>
+                
+                <div class="p-6 space-y-6">
+                    <!-- 情境與任務卡片 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-orange-50/70 rounded-xl p-5 border border-orange-100">
+                            <h3 class="text-base font-bold text-orange-800 flex items-center gap-2 mb-2">
+                                <i class="fa-solid fa-book-open"></i> 情境背景
+                            </h3>
+                            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                                巷口新開了一家手搖飲店，老闆想在點餐機螢幕上自動生成一張「加料組合加價表」。橫軸代表「加料份數（1 到 9 份）」，縱軸代表「單份價格（1 到 9 元）」。
+                            </p>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-2">
+                                <i class="fa-solid fa-bullseye text-scratch-orange"></i> 任務說明
+                            </h3>
+                            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                                請使用 Scratch 設計程式，讓角色自動說出或用清單列出從 <code class="bg-white px-1.5 py-0.5 rounded border font-mono text-orange-600">1 × 1 = 1</code> 到 <code class="bg-white px-1.5 py-0.5 rounded border font-mono text-orange-600">9 × 9 = 81</code> 的完整價格對照表。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 互動小工具：價目矩陣預覽器 -->
+                    <div class="border-t border-slate-100 pt-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-table-cells text-orange-500"></i> 輸出結果預覽（點選任意格查看計算式）
+                            </h4>
+                            <span class="text-xs text-slate-500" id="matrix-hint">點擊下方表格中的數字，測試單價 × 份數！</span>
+                        </div>
+                        <div class="overflow-x-auto bg-slate-900 p-4 rounded-xl text-white font-mono text-xs sm:text-sm">
+                            <div id="multiplication-grid" class="grid grid-cols-9 gap-1.5 min-w-[540px]">
+                                <!-- 由 JS 生成 9x9 格子 -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 思考提示與完成按鈕 -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                        <button onclick="toggleHint('hint-0')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> 查看 Scratch 積木思考提示
+                        </button>
+                        <button onclick="toggleComplete(0)" id="btn-complete-0" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-circle-check"></i> 標記為已完成
+                        </button>
+                    </div>
+
+                    <div id="hint-0" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 space-y-2">
+                        <p class="font-bold">💡 Scratch 積木提示：</p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>需要建立兩個變數：<span class="font-mono bg-white px-1.5 py-0.5 rounded border">單價</span> 與 <span class="font-mono bg-white px-1.5 py-0.5 rounded border">份數</span>。</li>
+                            <li>使用兩層「重複 9 次」積木（外層控制單價，內層控制份數，記得內層開始前要把份數重設為 1）。</li>
+                            <li>利用「字串組合」積木把文字與乘法算式拼起來，加入清單中！</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 任務 2：高鐵早鳥票合法出發日防呆檢查器 -->
+        <section id="panel-1" class="task-panel hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-600 to-cyan-500 px-6 py-4 text-white flex justify-between items-center">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">任務二｜多重條件邏輯</span>
+                        <h2 class="text-xl sm:text-2xl font-black mt-1">高鐵早鳥票「合法出發日」防呆檢查器</h2>
+                    </div>
+                    <i class="fa-solid fa-train-subway text-4xl opacity-80"></i>
+                </div>
+                
+                <div class="p-6 space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-blue-50/70 rounded-xl p-5 border border-blue-100">
+                            <h3 class="text-base font-bold text-blue-800 flex items-center gap-2 mb-2">
+                                <i class="fa-solid fa-book-open"></i> 情境背景
+                            </h3>
+                            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                                高鐵訂票系統經常遇到乘客亂填日期（例如填寫「2 月 30 日」或「4 月 31 日」），導致系統當機。工程師需要在網頁前端加上一個「日期合法性驗證器」。
+                            </p>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-2">
+                                <i class="fa-solid fa-bullseye text-scratch-blue"></i> 任務說明
+                            </h3>
+                            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                                讓使用者依序輸入「西元年、月、日」三個數字。Scratch 程式必須自動判斷該年份是否為閏年（影響 2 月有 28 或 29 天），並檢查輸入的月份與日期是否真實存在。若合法請說出 <code class="bg-white px-1.5 py-0.5 rounded border font-bold text-emerald-600">有效日期</code>，否則說出 <code class="bg-white px-1.5 py-0.5 rounded border font-bold text-rose-600">日期錯誤，請重新選擇</code>。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 互動測資模擬器 -->
+                    <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+                        <h4 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-flask text-blue-600"></i> 測試你的邊界條件（輸入日期驗證器）
+                        </h4>
+                        <div class="flex flex-wrap items-end gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">西元年 (Year)</label>
+                                <input type="number" id="test-year" value="2024" class="w-28 px-3 py-2 rounded-lg border border-slate-300 font-mono focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">月 (Month)</label>
+                                <input type="number" id="test-month" value="2" class="w-24 px-3 py-2 rounded-lg border border-slate-300 font-mono focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">日 (Day)</label>
+                                <input type="number" id="test-day" value="29" class="w-24 px-3 py-2 rounded-lg border border-slate-300 font-mono focus:outline-none focus:border-blue-500">
+                            </div>
+                            <button onclick="checkDateTest()" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition">
+                                驗證日期
+                            </button>
+                        </div>
+                        <div id="date-test-result" class="mt-3 text-sm font-bold"></div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                        <button onclick="toggleHint('hint-1')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-800 font-bold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> 查看 Scratch 積木思考提示
+                        </button>
+                        <button onclick="toggleComplete(1)" id="btn-complete-1" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-circle-check"></i> 標記為已完成
+                        </button>
+                    </div>
+
+                    <div id="hint-1" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-900 space-y-2">
+                        <p class="font-bold">💡 Scratch 積木提示：</p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><strong>閏年規則</strong>：(年 mod 4 = 0 且 年 mod 100 ≠ 0) 或 (年 mod 400 = 0)。</li>
+                            <li>可以建立一個「每月天數清單」，依序放入 1~12 月的天數（31, 28, 31, 30...），如果是閏年就把清單第 2 項改成 29！</li>
+                            <li>先檢查月份是否在 1~12 之間，再檢查日期是否大於 0 且小於等於「該月最大天數」。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 任務 3：情報局的質數安全頻道掃描器 -->
+        <section id="panel-2" class="task-panel hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-purple-600 to-indigo-600 px-6 py-4 text-white flex justify-between items-center">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">任務三｜因數與演算法思維</span>
+                        <h2 class="text-xl sm:text-2xl font-black mt-1">情報局的「質數安全頻道」掃描器</h2>
+                    </div>
+                    <i class="fa-solid fa-satellite-dish text-4xl opacity-80"></i>
+                </div>
+                
+                <div class="p-6 space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-purple-50/70 rounded-xl p-5 border border-purple-100">
+                            <h3 class="text-base font-bold text-purple-800 flex items-center gap-2 mb-2">
+                                <i class="fa-solid fa-book-open"></i> 情境背景
+                            </h3>
+                            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                                為了防止駭客竊聽，情報局規定只有編號為「質數」的通訊頻道（除了 1 和自己以外，沒有其他因數的數字）才能用來傳送機密檔案。目前系統開放了 <code class="bg-white px-1.5 py-0.5 rounded border font-mono">1</code> 到 <code class="bg-white px-1.5 py-0.5 rounded border font-mono">100</code> 號頻道進行測試。
+                            </p>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-2">
+                                <i class="fa-solid fa-bullseye text-scratch-purple"></i> 任務說明
+                            </h3>
+                            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                                請設計一個頻道掃描程式，自動檢查 1 到 100 之間的每一個數字，挑出所有符合安全規定的「質數頻道」並依序存入清單中，最後統計並說出總共有幾個可用頻道。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 互動頻道掃描模擬 -->
+                    <div class="bg-slate-900 rounded-xl p-5 text-white">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                            <h4 class="font-bold text-purple-300 flex items-center gap-2">
+                                <i class="fa-solid fa-radar"></i> 頻道雷達掃描模擬（點擊啟動掃描驗證答案）
+                            </h4>
+                            <button onclick="runPrimeScan()" class="px-4 py-1.5 bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold rounded-lg transition">
+                                啟動 1~100 質數掃描
+                            </button>
+                        </div>
+                        <div id="prime-grid" class="grid grid-cols-10 gap-1.5 font-mono text-xs text-center">
+                            <!-- 由 JS 動態生成 1~100 -->
+                        </div>
+                        <p id="prime-summary" class="mt-3 text-xs text-purple-200 font-bold">提示：1 不是質數喔！請注意你的程式有沒有把 1 排除掉。</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                        <button onclick="toggleHint('hint-2')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> 查看 Scratch 積木思考提示
+                        </button>
+                        <button onclick="toggleComplete(2)" id="btn-complete-2" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-circle-check"></i> 標記為已完成
+                        </button>
+                    </div>
+
+                    <div id="hint-2" class="hidden bg-purple-50 border border-purple-200 rounded-xl p-4 text-sm text-purple-900 space-y-2">
+                        <p class="font-bold">💡 Scratch 積木提示：</p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>質數的定義是「<strong>因數剛好只有 2 個</strong>」（1 和它自己）。</li>
+                            <li>對每一個待檢查的數字 <span class="font-mono bg-white px-1.5 py-0.5 rounded border">N</span>，用迴圈從 1 跑到 N，測試 <span class="font-mono bg-white px-1.5 py-0.5 rounded border">N mod 除數 = 0</span> 是否成立，成立就把「因數個數」加 1。</li>
+                            <li>內層迴圈結束後，只要檢查「如果 因數個數 = 2」，就把 N 加入質數清單！</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 任務 4：電競大賽 50 強積分排行榜自動結算 -->
+        <section id="panel-3" class="task-panel hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-500 px-6 py-4 text-white flex justify-between items-center">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">任務四｜清單與排序演算法</span>
+                        <h2 class="text-xl sm:text-2xl font-black mt-1">電競大賽「50 強積分排行榜」自動結算</h2>
+                    </div>
+                    <i class="fa-solid fa-trophy text-4xl opacity-80"></i>
+                </div>
+                
+                <div class="p-6 space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-emerald-50/70 rounded-xl p-5 border border-emerald-100">
+                            <h3 class="text-base font-bold text-emerald-800 flex items-center gap-2 mb-2">
+                                <i class="fa-solid fa-book-open"></i> 情境背景
+                            </h3>
+                            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                                校際電競大賽剛結束，系統後台收到 50 位選手的隨機亂序積分（分數介於 1 到 1000 分之間）。大會需要立刻將名單整理好，才能公布晉級順序。
+                            </p>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-2">
+                                <i class="fa-solid fa-bullseye text-scratch-green"></i> 任務說明
+                            </h3>
+                            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                                程式先隨機產生 50 個不重複的整數存入「清單」中，接著必須自己寫出「兩兩比較、交換位置」的邏輯，將這 50 個分數<strong>由小到大</strong>重新排列並顯示在舞台的清單上。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 互動排序視覺化演示 -->
+                    <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-arrow-up-short-wide text-emerald-600"></i> 氣泡排序視覺化（觀察兩兩比較交換）
+                            </h4>
+                            <div class="flex gap-2">
+                                <button onclick="resetSortBars()" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-lg transition">
+                                    重新洗牌
+                                </button>
+                                <button onclick="stepBubbleSort()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition">
+                                    執行一輪氣泡比較
+                                </button>
+                            </div>
+                        </div>
+                        <div id="sort-bars" class="h-32 flex items-end gap-1.5 bg-white p-3 rounded-lg border border-slate-200">
+                            <!-- 由 JS 生成長條圖 -->
+                        </div>
+                        <p id="sort-status" class="text-xs text-slate-500 mt-2">點擊「執行一輪氣泡比較」，觀察最大的值如何像泡泡一樣浮到最右邊！</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                        <button onclick="toggleHint('hint-3')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> 查看 Scratch 積木思考提示
+                        </button>
+                        <button onclick="toggleComplete(3)" id="btn-complete-3" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-circle-check"></i> 標記為已完成
+                        </button>
+                    </div>
+
+                    <div id="hint-3" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-emerald-900 space-y-2">
+                        <p class="font-bold">💡 Scratch 積木提示：</p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li><strong>不重複亂數產生</strong>：每次產生「1 到 1000 的隨機數」，先用 <span class="font-mono bg-white px-1.5 py-0.5 rounded border">清單包含 (隨機數) ?</span> 檢查，如果不包含才加入清單，直到清單長度 = 50。</li>
+                            <li><strong>交換兩數技巧</strong>：就像交換兩杯飲料需要第三個空杯子一樣，需要建立一個暫存變數 <span class="font-mono bg-white px-1.5 py-0.5 rounded border">temp</span>：
+                                <br>1. <span class="font-mono">temp = 第 i 項</span> $\rightarrow$ 2. <span class="font-mono">替換第 i 項為第 i+1 項</span> $\rightarrow$ 3. <span class="font-mono">替換第 i+1 項為 temp</span>。
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 任務 5：颱風防災無人機高空偵測座標定位 -->
+        <section id="panel-4" class="task-panel hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-rose-600 to-pink-500 px-6 py-4 text-white flex justify-between items-center">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">任務五｜三角函數與座標幾何</span>
+                        <h2 class="text-xl sm:text-2xl font-black mt-1">颱風防災「無人機高空偵測」座標定位</h2>
+                    </div>
+                    <i class="fa-solid fa-helicopter text-4xl opacity-80"></i>
+                </div>
+                
+                <div class="p-6 space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-rose-50/70 rounded-xl p-5 border border-rose-100">
+                            <h3 class="text-base font-bold text-rose-800 flex items-center gap-2 mb-2">
+                                <i class="fa-solid fa-book-open"></i> 情境背景
+                            </h3>
+                            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                                颱風過後山區道路中斷，救災中心派出一台無人機從基地台 <code class="bg-white px-1.5 py-0.5 rounded border font-mono">(0, 0)</code> 起飛進行空拍。無人機回傳了它飛行的「仰角角度 <i class="font-serif font-bold">θ</i>（0 到 90 度）」以及「直線飛行距離 <i class="font-serif font-bold">d</i>（公尺）」。
+                            </p>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-2">
+                                <i class="fa-solid fa-bullseye text-scratch-red"></i> 任務說明
+                            </h3>
+                            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                                請利用三角函數公式，輸入角度 <i class="font-serif font-bold">θ</i> 與距離 <i class="font-serif font-bold">d</i>，計算出無人機目前相對於基地台的「水平距離（<i class="font-serif font-bold">x</i> 座標）」與「飛行高度（<i class="font-serif font-bold">y</i> 座標）」，並讓舞台上的無人機角色<strong>實際移動並畫出飛行軌跡</strong>。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 快速連結到數學小教室 -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">📐</span>
+                            <p class="text-sm text-amber-900 font-medium">還不熟悉 <strong class="font-mono">sin</strong> 與 <strong class="font-mono">cos</strong> 怎麼算座標嗎？先去「數學小教室」玩玩看互動模擬器吧！</p>
+                        </div>
+                        <button onclick="switchTab(5)" class="w-full sm:w-auto px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg transition whitespace-nowrap">
+                            前往數學小教室 <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                        <button onclick="toggleHint('hint-4')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-lightbulb"></i> 查看 Scratch 積木思考提示
+                        </button>
+                        <button onclick="toggleComplete(4)" id="btn-complete-4" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-circle-check"></i> 標記為已完成
+                        </button>
+                    </div>
+
+                    <div id="hint-4" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-900 space-y-2">
+                        <p class="font-bold">💡 Scratch 積木提示：</p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>在左下角「添加擴展」中把<strong>「畫筆」</strong>積木叫出來，起飛前先「全部清除」並「定位到 x:0 y:0」，接著「下筆」。</li>
+                            <li>水平距離 <span class="font-mono bg-white px-1.5 py-0.5 rounded border">x = 距離 * cos(角度)</span></li>
+                            <li>飛行高度 <span class="font-mono bg-white px-1.5 py-0.5 rounded border">y = 距離 * sin(角度)</span></li>
+                            <li>用「在 1 秒內滑行到 x: (x) y: (y)」積木，就能看到無人機平滑飛出斜線軌跡！</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 第 6 分頁：數學小教室（sin 與 cos 原理） -->
+        <section id="panel-5" class="task-panel hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-4 text-white flex justify-between items-center">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">數學小教室｜幾何原理圖解</span>
+                        <h2 class="text-xl sm:text-2xl font-black mt-1">國中生秒懂 sin 與 cos 原理</h2>
+                    </div>
+                    <i class="fa-solid fa-compass-drafting text-4xl opacity-80"></i>
+                </div>
+
+                <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- 左側：互動式 SVG 直角三角形模擬器 -->
+                    <div class="lg:col-span-7 bg-slate-900 rounded-2xl p-5 text-white space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">互動無人機飛行模擬器</span>
+                            <span class="text-xs text-slate-400">拖動下方滑桿改變角度與距離</span>
+                        </div>
+
+                        <!-- SVG 繪圖區 -->
+                        <div class="w-full bg-slate-800/80 rounded-xl border border-slate-700 p-2">
+                            <svg id="trig-svg" viewBox="0 0 400 280" class="w-full h-auto">
+                                <!-- 背景格線 -->
+                                <defs>
+                                    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+                                    </pattern>
+                                </defs>
+                                <rect width="400" height="280" fill="url(#grid)" />
+
+                                <!-- 座標軸 -->
+                                <line x1="40" y1="240" x2="380" y2="240" stroke="#64748B" stroke-width="2" />
+                                <line x1="40" y1="240" x2="40" y2="20" stroke="#64748B" stroke-width="2" />
+                                <text x="20" y="255" fill="#94A3B8" font-size="11" font-family="monospace">(0,0)</text>
+
+                                <!-- 直角三角形三邊 (由 JS 動態更新座標) -->
+                                <!-- 鄰邊 (水平距離 x) -->
+                                <line id="svg-adj" x1="40" y1="240" x2="240" y2="240" stroke="#38BDF8" stroke-width="4" />
+                                <!-- 對邊 (垂直高度 y) -->
+                                <line id="svg-opp" x1="240" y1="240" x2="240" y2="120" stroke="#F43F5E" stroke-width="4" stroke-dasharray="6,4" />
+                                <!-- 斜邊 (飛行距離 d) -->
+                                <line id="svg-hyp" x1="40" y1="240" x2="240" y2="120" stroke="#FBBF24" stroke-width="4" />
+
+                                <!-- 直角符號 -->
+                                <polyline id="svg-right-angle" points="228,240 228,228 240,228" fill="none" stroke="#94A3B8" stroke-width="1.5" />
+
+                                <!-- 仰角弧線 -->
+                                <path id="svg-arc" d="M 80 240 A 40 40 0 0 0 74 219" fill="none" stroke="#FBBF24" stroke-width="2" />
+                                <text id="svg-angle-label" x="88" y="232" fill="#FBBF24" font-size="12" font-weight="bold">θ = 30°</text>
+
+                                <!-- 邊長標籤 -->
+                                <text id="svg-x-label" x="140" y="260" fill="#38BDF8" font-size="12" font-weight="bold" text-anchor="middle">x = 173.2</text>
+                                <text id="svg-y-label" x="250" y="180" fill="#F43F5E" font-size="12" font-weight="bold">y = 100.0</text>
+                                <text id="svg-d-label" x="130" y="165" fill="#FBBF24" font-size="12" font-weight="bold" text-anchor="middle">d = 200</text>
+
+                                <!-- 基地台與無人機圓點 -->
+                                <circle cx="40" cy="240" r="6" fill="#10B981" />
+                                <g id="svg-drone" transform="translate(240, 120)">
+                                    <circle cx="0" cy="0" r="8" fill="#F43F5E" stroke="#FFF" stroke-width="2" />
+                                    <text x="0" y="-14" fill="#FFF" font-size="11" font-weight="bold" text-anchor="middle">🚁 無人機</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- 控制滑桿區 -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                            <div class="bg-slate-800 p-3 rounded-xl">
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span class="text-amber-400">仰角角度 θ (0° ~ 90°)</span>
+                                    <span id="val-angle" class="font-mono text-white">30°</span>
+                                </div>
+                                <input type="range" id="slider-angle" min="0" max="90" value="30" oninput="updateTrigSimulator()" class="w-full accent-amber-400 cursor-pointer">
+                            </div>
+                            <div class="bg-slate-800 p-3 rounded-xl">
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span class="text-amber-400">飛行距離 d (50 ~ 250)</span>
+                                    <span id="val-dist" class="font-mono text-white">200</span>
+                                </div>
+                                <input type="range" id="slider-dist" min="50" max="250" value="200" oninput="updateTrigSimulator()" class="w-full accent-amber-400 cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右側：白話原理文字說明 -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <div>
+                            <h3 class="text-lg font-black text-slate-800 mb-2 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-sm">1</span>
+                                直角三角形的三邊關係
+                            </h3>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-2">
+                                無人機從基地台斜斜往上飛，會和地面形成一個<strong>直角三角形</strong>：
+                            </p>
+                            <ul class="space-y-1.5 text-sm">
+                                <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-400"></span><strong>斜邊（距離 <i class="font-serif font-bold">d</i>）</strong>：無人機實際飛行的直線距離。</li>
+                                <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-sky-400"></span><strong>鄰邊（水平距離 <i class="font-serif font-bold">x</i>）</strong>：在仰角 <i class="font-serif font-bold">θ</i> 旁邊的地面距離。</li>
+                                <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-rose-500"></span><strong>對邊（飛行高度 <i class="font-serif font-bold">y</i>）</strong>：在仰角 <i class="font-serif font-bold">θ</i> 對面的垂直高度。</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                            <h3 class="text-base font-black text-slate-800 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-sm">2</span>
+                                sin 與 cos 就是「比例尺」！
+                            </h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                只要角度 <i class="font-serif font-bold">θ</i> 固定，不管飛多遠，邊長的比例永遠不變：
+                            </p>
+                            <div class="space-y-2 text-sm font-mono">
+                                <div class="bg-white p-2.5 rounded-lg border border-sky-200">
+                                    <div class="text-xs text-slate-500">cos(θ) = 鄰邊 ÷ 斜邊</div>
+                                    <div class="font-bold text-sky-600 mt-0.5">水平距離 x = d × cos(θ)</div>
+                                </div>
+                                <div class="bg-white p-2.5 rounded-lg border border-rose-200">
+                                    <div class="text-xs text-slate-500">sin(θ) = 對邊 ÷ 斜邊</div>
+                                    <div class="font-bold text-rose-600 mt-0.5">飛行高度 y = d × sin(θ)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Scratch 積木造型展示 -->
+                        <div class="bg-emerald-50/80 p-4 rounded-xl border border-emerald-200">
+                            <h4 class="text-sm font-bold text-emerald-900 mb-2">🧩 Scratch 運算區神隊友積木：</h4>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="scratch-block inline-flex items-center gap-1.5 bg-[#59C059] text-white px-3 py-1.5 rounded-full text-xs font-bold select-none">
+                                    <span class="bg-white text-slate-800 px-2 py-0.5 rounded-full">sin ▼</span>
+                                    <span>(</span>
+                                    <span class="bg-white text-slate-800 px-2.5 py-0.5 rounded-full">30</span>
+                                    <span>)</span>
+                                </div>
+                                <span class="text-xs text-emerald-800">直接填入角度（如 30 或 45），下拉可切換 cos！</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+        Scratch 程式設計素養挑戰賽 ｜ 國中資訊科技互動學習單
+    </footer>
+
+    <script>
+        // 任務完成狀態陣列 (共 5 題)
+        const completedTasks = [false, false, false, false, false];
+
+        // 初始化頁面
+        window.onload = function() {
+            renderProgressDots();
+            initMultiplicationGrid();
+            initPrimeGrid();
+            resetSortBars();
+            updateTrigSimulator();
+        };
+
+        // 切換分頁
+        function switchTab(index) {
+            // 隱藏所有面板
+            document.querySelectorAll('.task-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            // 移除所有分頁高亮
+            for (let i = 0; i <= 5; i++) {
+                const tab = document.getElementById(`tab-${i}`);
+                if (tab) tab.classList.remove('tab-active');
+            }
+            // 顯示選中面板與高亮分頁
+            document.getElementById(`panel-${index}`).classList.remove('hidden');
+            document.getElementById(`tab-${index}`).classList.add('tab-active');
+        }
+
+        // 顯示/隱藏思考提示
+        function toggleHint(hintId) {
+            const el = document.getElementById(hintId);
+            el.classList.toggle('hidden');
+        }
+
+        // 切換任務完成狀態
+        function toggleComplete(taskIndex) {
+            completedTasks[taskIndex] = !completedTasks[taskIndex];
+            const btn = document.getElementById(`btn-complete-${taskIndex}`);
+            
+            if (completedTasks[taskIndex]) {
+                btn.classList.remove('bg-slate-800', 'hover:bg-slate-700');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+                btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> 已完成此挑戰！';
+            } else {
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                btn.classList.add('bg-slate-800', 'hover:bg-slate-700');
+                btn.innerHTML = '<i class="fa-regular fa-circle-check"></i> 標記為已完成';
+            }
+            renderProgressDots();
+        }
+
+        // 更新頂部進度指示器
+        function renderProgressDots() {
+            const container = document.getElementById('progress-dots');
+            container.innerHTML = '';
+            let count = 0;
+
+            completedTasks.forEach((done, idx) => {
+                if (done) count++;
+                const dot = document.createElement('button');
+                dot.onclick = () => switchTab(idx);
+                dot.title = `前往任務 ${idx + 1}`;
+                dot.className = `w-3.5 h-3.5 rounded-full transition-all ${
+                    done ? 'bg-emerald-400 scale-110' : 'bg-slate-600 hover:bg-slate-500'
+                }`;
+                container.appendChild(dot);
+            });
+
+            document.getElementById('progress-text').textContent = `${count} / 5 完成`;
+        }
+
+        // --- 任務 1：九九乘法價目矩陣 ---
+        function initMultiplicationGrid() {
+            const grid = document.getElementById('multiplication-grid');
+            grid.innerHTML = '';
+            for (let price = 1; price <= 9; price++) {
+                for (let qty = 1; qty <= 9; qty++) {
+                    const total = price * qty;
+                    const cell = document.createElement('button');
+                    cell.className = 'bg-slate-800 hover:bg-orange-500 text-slate-200 hover:text-white py-2 px-1 rounded transition text-center';
+                    cell.textContent = `${price}×${qty}=${total}`;
+                    cell.onclick = () => {
+                        document.getElementById('matrix-hint').innerHTML = 
+                            `單價 <strong class="text-orange-600">${price} 元</strong> × 加料 <strong class="text-orange-600">${qty} 份</strong> ＝ 總共加價 <strong class="text-orange-600">${total} 元</strong>`;
+                    };
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        // --- 任務 2：日期合法性檢查器 ---
+        function checkDateTest() {
+            const y = parseInt(document.getElementById('test-year').value);
+            const m = parseInt(document.getElementById('test-month').value);
+            const d = parseInt(document.getElementById('test-day').value);
+            const resEl = document.getElementById('date-test-result');
+
+            if (isNaN(y) || isNaN(m) || isNaN(d) || y < 1) {
+                resEl.innerHTML = '<span class="text-rose-600">❌ 日期錯誤，請重新選擇（請輸入正確正整數）</span>';
+                return;
+            }
+
+            // 判斷閏年
+            const isLeap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+            const daysInMonth = [0, 31, isLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+            if (m >= 1 && m <= 12 && d >= 1 && d <= daysInMonth[m]) {
+                resEl.innerHTML = `<span class="text-emerald-600">✅ 有效日期！（西元 ${y} 年為${isLeap ? '閏年，2月有29天' : '平年，2月有28天'}）</span>`;
+            } else {
+                resEl.innerHTML = `<span class="text-rose-600">❌ 日期錯誤，請重新選擇（${y} 年 ${m} 月沒有 ${d} 日）</span>`;
+            }
+        }
+
+        // --- 任務 3：質數安全頻道掃描 ---
+        function initPrimeGrid() {
+            const grid = document.getElementById('prime-grid');
+            grid.innerHTML = '';
+            for (let i = 1; i <= 100; i++) {
+                const cell = document.createElement('div');
+                cell.id = `prime-cell-${i}`;
+                cell.className = 'bg-slate-800 text-slate-400 py-1.5 rounded border border-slate-700 transition-colors';
+                cell.textContent = i;
+                grid.appendChild(cell);
+            }
+        }
+
+        function isPrime(num) {
+            if (num <= 1) return false;
+            for (let i = 2; i <= Math.sqrt(num); i++) {
+                if (num % i === 0) return false;
+            }
+            return true;
+        }
+
+        function runPrimeScan() {
+            let primeCount = 0;
+            for (let i = 1; i <= 100; i++) {
+                const cell = document.getElementById(`prime-cell-${i}`);
+                if (isPrime(i)) {
+                    primeCount++;
+                    cell.className = 'bg-purple-600 text-white font-bold py-1.5 rounded border border-purple-400 shadow-sm transform scale-105 transition-all';
+                } else {
+                    cell.className = 'bg-slate-800/50 text-slate-600 py-1.5 rounded border border-slate-800';
+                }
+            }
+            document.getElementById('prime-summary').innerHTML = 
+                `✅ 掃描完成！在 1 到 100 之間，總共有 <span class="text-amber-400 text-sm">${primeCount}</span> 個質數安全頻道（亮紫色標示）。`;
+        }
+
+        // --- 任務 4：氣泡排序視覺化 ---
+        let sortArray = [];
+        function resetSortBars() {
+            sortArray = [];
+            while (sortArray.length < 15) {
+                const r = Math.floor(Math.random() * 90) + 10;
+                if (!sortArray.includes(r)) sortArray.push(r);
+            }
+            renderSortBars();
+            document.getElementById('sort-status').textContent = '已重新產生 15 筆隨機積分（正式任務需產生 50 筆喔！）。';
+        }
+
+        function renderSortBars() {
+            const container = document.getElementById('sort-bars');
+            container.innerHTML = '';
+            sortArray.forEach(val => {
+                const bar = document.createElement('div');
+                bar.style.height = `${val}%`;
+                bar.className = 'flex-1 bg-emerald-500 rounded-t transition-all duration-300 flex items-end justify-center pb-1 text-[10px] font-mono text-white font-bold';
+                bar.textContent = val;
+                container.appendChild(bar);
+            });
+        }
+
+        function stepBubbleSort() {
+            let swapped = false;
+            for (let i = 0; i < sortArray.length - 1; i++) {
+                if (sortArray[i] > sortArray[i + 1]) {
+                    let temp = sortArray[i];
+                    sortArray[i] = sortArray[i + 1];
+                    sortArray[i + 1] = temp;
+                    swapped = true;
+                }
+            }
+            renderSortBars();
+            document.getElementById('sort-status').textContent = swapped 
+                ? '已執行一輪兩兩比較：較大的數字已經往右邊移動了！' 
+                : '🎉 全部數字已經由小到大排序完成！';
+        }
+
+        // --- 數學小教室：三角函數互動模擬器 ---
+        function updateTrigSimulator() {
+            const angleDeg = parseFloat(document.getElementById('slider-angle').value);
+            const dist = parseFloat(document.getElementById('slider-dist').value);
+
+            document.getElementById('val-angle').textContent = `${angleDeg}°`;
+            document.getElementById('val-dist').textContent = dist;
+
+            // 計算真實數學座標
+            const rad = angleDeg * Math.PI / 180;
+            const realX = dist * Math.cos(rad);
+            const realY = dist * Math.sin(rad);
+
+            // 轉換為 SVG 畫布座標 (原點在 40, 240，比例縮放 0.85 避免超出邊界)
+            const scale = 0.85;
+            const originX = 40;
+            const originY = 240;
+            const endX = originX + realX * scale;
+            const endY = originY - realY * scale;
+
+            // 更新三條線段
+            const adjLine = document.getElementById('svg-adj');
+            adjLine.setAttribute('x2', endX);
+
+            const oppLine = document.getElementById('svg-opp');
+            oppLine.setAttribute('x1', endX);
+            oppLine.setAttribute('x2', endX);
+            oppLine.setAttribute('y2', endY);
+
+            const hypLine = document.getElementById('svg-hyp');
+            hypLine.setAttribute('x2', endX);
+            hypLine.setAttribute('y2', endY);
+
+            // 更新無人機位置
+            document.getElementById('svg-drone').setAttribute('transform', `translate(${endX}, ${endY})`);
+
+            // 更新直角符號 (當角度接近 0 或 90 度時隱藏)
+            const rightAngle = document.getElementById('svg-right-angle');
+            if (angleDeg > 5 && angleDeg < 85 && realX > 20 && realY > 20) {
+                rightAngle.style.display = 'block';
+                rightAngle.setAttribute('points', `${endX - 10},${originY} ${endX - 10},${originY - 10} ${endX},${originY - 10}`);
+            } else {
+                rightAngle.style.display = 'none';
+            }
+
+            // 更新仰角弧線
+            const arcRadius = 35;
+            const arcEndX = originX + arcRadius * Math.cos(rad);
+            const arcEndY = originY - arcRadius * Math.sin(rad);
+            const arcPath = document.getElementById('svg-arc');
+            if (angleDeg > 0) {
+                arcPath.setAttribute('d', `M ${originX + arcRadius} ${originY} A ${arcRadius} ${arcRadius} 0 0 0 ${arcEndX} ${arcEndY}`);
+            } else {
+                arcPath.setAttribute('d', '');
+            }
+
+            // 更新文字標籤
+            document.getElementById('svg-angle-label').textContent = `θ = ${angleDeg}°`;
+            document.getElementById('svg-x-label').setAttribute('x', (originX + endX) / 2);
+            document.getElementById('svg-x-label').textContent = `x = ${realX.toFixed(1)}`;
+
+            document.getElementById('svg-y-label').setAttribute('x', endX + 8);
+            document.getElementById('svg-y-label').setAttribute('y', (originY + endY) / 2);
+            document.getElementById('svg-y-label').textContent = `y = ${realY.toFixed(1)}`;
+
+            document.getElementById('svg-d-label').setAttribute('x', (originX + endX) / 2 - 25);
+            document.getElementById('svg-d-label').setAttribute('y', (originY + endY) / 2 - 10);
+            document.getElementById('svg-d-label').textContent = `d = ${dist}`;
+        }
+    </script>
+</body>
+</html>
