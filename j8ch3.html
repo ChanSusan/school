@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>數位大法官：資安法網點擊戰（國中資科二上 Ch.3）</title>
+  <style>
+    /* =========================================
+       全域設計變數與基礎樣式（100% 單機離線可用）
+       ========================================= */
+    :root {
+      --bg-deep: #0b1120;
+      --bg-panel: #151f38;
+      --bg-card: #1e293b;
+      --bg-card-hover: #27354d;
+      --border-glow: rgba(56, 189, 248, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --cyan-dark: #0284c7;
+      --purple: #a855f7;
+      --purple-dark: #7e22ce;
+      --gold: #fbbf24;
+      --gold-dark: #d97706;
+      --green: #22c55e;
+      --green-dark: #15803d;
+      --red: #ef4444;
+      --red-dark: #b91c1c;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-stack: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: var(--font-stack);
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.14) 0%, transparent 45%),
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+    }
+
+    /* 主容器 */
+    .app-shell {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* =========================================
+       頂部 HUD 工具列
+       ========================================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(21, 31, 56, 0.9);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      font-family: inherit;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--cyan);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* =========================================
+       主畫面卡片與通用區塊
+       ========================================= */
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeSlideIn 0.3s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel {
+      background: rgba(21, 31, 56, 0.92);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    /* =========================================
+       首頁設計
+       ========================================= */
+    .hero-box {
+      text-align: center;
+      padding: 28px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .hero-svg-wrap {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 14px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.25), transparent 70%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatY 3s ease-in-out infinite;
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .hero-title {
+      font-size: clamp(1.7rem, 5vw, 2.35rem);
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      line-height: 1.6;
+      max-width: 580px;
+      margin: 0 auto 22px;
+    }
+
+    /* 3D 街機感按鈕 */
+    .btn-3d {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 24px;
+      border-radius: var(--radius-md);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .btn-3d:hover { filter: brightness(1.08); }
+    .btn-3d:active { transform: translateY(4px); }
+
+    .btn-cyan {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      box-shadow: 0 5px 0 #0369a1, 0 8px 20px rgba(2, 132, 199, 0.35);
+    }
+    .btn-cyan:active { box-shadow: 0 1px 0 #0369a1; }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #c084fc, #9333ea);
+      box-shadow: 0 5px 0 #6b21a8, 0 8px 20px rgba(147, 51, 234, 0.35);
+    }
+    .btn-purple:active { box-shadow: 0 1px 0 #6b21a8; }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fbbf24, #d97706);
+      box-shadow: 0 5px 0 #b45309, 0 8px 20px rgba(217, 119, 6, 0.35);
+      color: #1e1b4b;
+    }
+    .btn-gold:active { box-shadow: 0 1px 0 #b45309; }
+
+    .btn-green {
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      box-shadow: 0 5px 0 #15803d, 0 8px 20px rgba(22, 163, 74, 0.35);
+    }
+    .btn-green:active { box-shadow: 0 1px 0 #15803d; }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    /* 關卡選擇卡片 */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .stage-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .stage-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--cyan);
+      background: var(--bg-card-hover);
+    }
+
+    .stage-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .stage-name {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .stage-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .best-score-bar {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      color: var(--gold);
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    /* =========================================
+       遊戲進行中 HUD 與題目區
+       ========================================= */
+    .game-hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .hud-box {
+      background: var(--bg-panel);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .hud-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .hud-value {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .hud-value.gold { color: var(--gold); }
+    .hud-value.cyan { color: var(--cyan); }
+    .hud-value.red { color: var(--red); }
+
+    .combo-active {
+      border-color: var(--gold);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.4);
+      animation: pulseGlow 0.9s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { box-shadow: 0 0 8px rgba(251, 191, 36, 0.3); }
+      to { box-shadow: 0 0 20px rgba(251, 191, 36, 0.75); }
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      transition: width 0.3s ease;
+    }
+
+    /* 案件卷宗卡片 */
+    .question-panel {
+      position: relative;
+      transition: transform 0.15s ease;
+    }
+
+    .question-panel.shake {
+      animation: shakeAnim 0.4s ease;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .q-category {
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid var(--purple);
+      color: #e9d5ff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .q-type-badge {
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .q-text {
+      font-size: clamp(1.12rem, 3.2vw, 1.32rem);
+      font-weight: 800;
+      line-height: 1.6;
+      margin-bottom: 18px;
+      color: #fff;
+    }
+
+    /* 點擊選項按鈕群組 */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .options-grid.two-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .opt-btn {
+      background: var(--bg-card);
+      border: 2px solid rgba(148, 163, 184, 0.3);
+      border-bottom-width: 5px;
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      color: var(--text-main);
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.12s ease;
+      font-family: inherit;
+      line-height: 1.4;
+      position: relative;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: var(--bg-card-hover);
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+    }
+
+    .opt-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .opt-key {
+      min-width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--cyan);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    /* 複選已選取狀態 */
+    .opt-btn.selected {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
+    }
+
+    .opt-btn.selected .opt-key {
+      background: var(--cyan);
+      color: #0b1120;
+    }
+
+    /* 正確 / 錯誤回饋狀態 */
+    .opt-btn.correct {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: var(--green);
+      color: #dcfce7;
+    }
+    .opt-btn.correct .opt-key {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .opt-btn.wrong {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--red);
+      color: #fee2e2;
+    }
+    .opt-btn.wrong .opt-key {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    /* 複選送出按鈕區 */
+    .multi-submit-wrap {
+      margin-top: 14px;
+      display: none;
+    }
+    .multi-submit-wrap.show {
+      display: block;
+    }
+
+    /* 即時解析框 */
+    .feedback-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .feedback-box.show { display: flex; }
+    .feedback-box.is-correct {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid var(--green);
+    }
+    .feedback-box.is-wrong {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--red);
+    }
+
+    .feedback-title {
+      font-size: 1.08rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-text {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    /* 法槌印章動畫 */
+    .stamp-overlay {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      padding: 6px 14px;
+      border: 3px solid var(--green);
+      color: var(--green);
+      border-radius: 10px;
+      transform: rotate(-12deg) scale(1.8);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .stamp-overlay.show {
+      opacity: 1;
+      transform: rotate(-10deg) scale(1);
+    }
+
+    .stamp-overlay.stamp-wrong {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    /* =========================================
+       結算成績單畫面
+       ========================================= */
+    .result-header {
+      text-align: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .rank-badge {
+      display: inline-block;
+      font-size: 1.3rem;
+      font-weight: 900;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.25), rgba(168, 85, 247, 0.25));
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      margin: 10px 0;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .stat-pill {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-top: 10px;
+    }
+
+    .review-item {
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 4px solid var(--red);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .review-item strong { color: var(--gold); }
+
+    /* =========================================
+       隨身法典 Modal（無 alert/confirm）
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--cyan);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .codex-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      border-left: 4px solid var(--cyan);
+    }
+
+    .codex-card h4 {
+      color: var(--cyan);
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    .codex-card ul {
+      padding-left: 18px;
+      color: #e2e8f0;
+    }
+
+    /* 粒子特效畫布 */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* 手機響應式調整 */
+    @media (max-width: 600px) {
+      .panel { padding: 16px; }
+      .game-hud { grid-template-columns: repeat(2, 1fr); }
+      .options-grid.two-col { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: 1fr; }
+      .opt-btn { padding: 13px 14px; font-size: 0.96rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 點擊粒子特效畫布 -->
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="app-shell">
+    <!-- 頂部工具列 -->
+    <header class="top-bar">
+      <div class="brand-mini" id="homeLogoBtn" title="返回首頁">
+        <span>⚖️</span>
+        <span>數位大法官：資安法網</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="codexBtn" type="button">📖 隨身法典</button>
+        <button class="icon-btn" id="soundBtn" type="button">🔊 音效開</button>
+      </div>
+    </header>
+
+    <!-- ================= 首頁畫面 ================= -->
+    <section id="homeScreen" class="screen active">
+      <div class="panel hero-box">
+        <div class="hero-badge">國中資訊科技（二上）第 3 章・單機離線互動版</div>
+        <div class="hero-svg-wrap" aria-hidden="true">
+          <!-- 內嵌 SVG 法槌與數位盾牌圖示 -->
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <path d="M32 6L54 15V31C54 45.2 44.6 54.8 32 59C19.4 54.8 10 45.2 10 31V15L32 6Z" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+            <path d="M22 28L30 20L36 26L28 34L22 28Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="2"/>
+            <path d="M32 30L43 41" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+            <rect x="19" y="42" width="16" height="4" rx="2" fill="#38bdf8"/>
+          </svg>
+        </div>
+        <h1 class="hero-title">數位大法官：法網點擊戰</h1>
+        <p class="hero-sub">
+          網路世界處處是法律紅線！化身數位大法官，快速點擊正確法條與風險分級，累積 <strong>3 連擊啟動 FEVER 雙倍積分</strong>，邊玩邊掌握第 3 章所有核心考點！
+        </p>
+
+        <div class="mode-grid">
+          <button class="btn-3d btn-cyan" id="startFullBtn" type="button">
+            ⚖️ 完整闖關模式（全 22 題）
+          </button>
+          <button class="btn-3d btn-purple" id="startBlitzBtn" type="button">
+            ⚡ 60 秒極速點擊挑戰
+          </button>
+        </div>
+
+        <div class="best-score-bar">
+          <span id="bestFullText">🏆 完整闖關最高分：0</span>
+          <span id="bestBlitzText">⚡ 極速挑戰最高分：0</span>
+        </div>
+      </div>
+
+      <!-- 分章主題特訓 -->
+      <div class="panel">
+        <div style="font-weight:800; font-size:1.05rem; margin-bottom:4px;">🎯 或選擇單一章節進行特訓：</div>
+        <div style="font-size:0.85rem; color:var(--text-muted);">點擊任一主題立即開始，所有題目皆附課本頁碼與即時解析。</div>
+        <div class="stage-grid">
+          <button class="stage-card" data-stage="1" type="button">
+            <span class="stage-tag">關卡 1・3-1 ＆ 法律名詞</span>
+            <span class="stage-name">📜 法網名詞快手</span>
+            <span class="stage-desc">告訴乃論、罰鍰罰金、狹義廣義概念拆解（8 題）</span>
+          </button>
+          <button class="stage-card" data-stage="2" type="button">
+            <span class="stage-tag">關卡 2・3-2 犯罪案例</span>
+            <span class="stage-name">🕵️ 數位案件審判庭</span>
+            <span class="stage-desc">課本 6 大生活案例法條與犯罪類型判定（6 題）</span>
+          </button>
+          <button class="stage-card" data-stage="3" type="button">
+            <span class="stage-tag">關卡 3・3-3 著作與個資</span>
+            <span class="stage-name">🛡️ 創作與隱私防線</span>
+            <span class="stage-desc">YouTuber 侵權掃雷、公務與非公務個資法（4 題）</span>
+          </button>
+          <button class="stage-card" data-stage="4" type="button">
+            <span class="stage-tag">關卡 4・AI 探照燈</span>
+            <span class="stage-name">🤖 AI 風險分級雷達</span>
+            <span class="stage-desc">歐盟 AI 法案四級風險與臺灣基本法草案（4 題）</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 遊戲進行畫面 ================= -->
+    <section id="gameScreen" class="screen">
+      <!-- 狀態列 HUD -->
+      <div class="game-hud">
+        <div class="hud-box">
+          <div class="hud-label" id="hudProgressLabel">目前進度</div>
+          <div class="hud-value cyan" id="hudProgress">1 / 22</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">正義積分</div>
+          <div class="hud-value gold" id="hudScore">0</div>
+        </div>
+        <div class="hud-box" id="comboBox">
+          <div class="hud-label">連擊 Combo</div>
+          <div class="hud-value" id="hudCombo">0x</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label" id="hudLifeLabel">法槌護盾</div>
+          <div class="hud-value red" id="hudLife">❤️❤️❤️❤️❤️</div>
+        </div>
+      </div>
+
+      <!-- 進度條 -->
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+
+      <!-- 題目卡片 -->
+      <div class="panel question-panel" id="questionPanel">
+        <div class="stamp-overlay" id="stampOverlay">判決成立！</div>
+        <div class="q-meta">
+          <span class="q-category" id="qCategory">關卡 1・法律名詞</span>
+          <span class="q-type-badge" id="qTypeBadge">單選快答</span>
+        </div>
+        <div class="q-text" id="qText">題目載入中...</div>
+
+        <div class="options-grid" id="optionsGrid"></div>
+
+        <!-- 複選題專用送出按鈕 -->
+        <div class="multi-submit-wrap" id="multiSubmitWrap">
+          <button class="btn-3d btn-gold" id="multiSubmitBtn" type="button">
+            🔨 敲下法槌・確認所有勾選項目
+          </button>
+        </div>
+
+        <!-- 答題解析回饋 -->
+        <div class="feedback-box" id="feedbackBox">
+          <div class="feedback-title" id="feedbackTitle"></div>
+          <div class="feedback-text" id="feedbackText"></div>
+          <button class="btn-3d btn-green" id="nextBtn" type="button" style="margin-top:6px;">
+            繼續下一案 ➔
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="icon-btn" id="quitGameBtn" type="button">🏠 結束並回首頁</button>
+      </div>
+    </section>
+
+    <!-- ================= 結算成績畫面 ================= -->
+    <section id="resultScreen" class="screen">
+      <div class="panel">
+        <div class="result-header">
+          <div style="font-size:2.6rem;" id="resultEmoji">🏆</div>
+          <h2 style="font-size:1.6rem; margin-top:6px;" id="resultHeading">審判任務完成！</h2>
+          <div class="rank-badge" id="resultRank">數位大法官</div>
+          <p style="color:var(--text-muted); font-size:0.95rem;" id="resultSub"></p>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-pill">
+            <div class="hud-label">最終積分</div>
+            <div class="hud-value gold" id="resScore">0</div>
+          </div>
+          <div class="stat-pill">
+            <div class="hud-label">答對率</div>
+            <div class="hud-value cyan" id="resAccuracy">0%</div>
+          </div>
+          <div class="stat-pill">
+            <div class="hud-label">最高連擊</div>
+            <div class="hud-value" id="resMaxCombo" style="color:var(--purple);">0x</div>
+          </div>
+        </div>
+
+        <div id="wrongReviewSection" style="margin-top:14px;">
+          <div style="font-weight:800; color:var(--gold); margin-bottom:6px;" id="reviewHeaderTitle">
+            📌 錯題法條筆記（複習這些就能滿分！）
+          </div>
+          <div class="review-list" id="reviewList"></div>
+        </div>
+
+        <div class="mode-grid" style="margin-top:20px; margin-bottom:0;">
+          <button class="btn-3d btn-cyan" id="replayBtn" type="button">🔄 再挑戰一次</button>
+          <button class="btn-3d btn-purple" id="backHomeBtn" type="button">🏠 返回主選單</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= 隨身法典 Modal ================= -->
+  <div class="modal-backdrop" id="codexModal" role="dialog" aria-modal="true" aria-labelledby="codexTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="codexTitle" style="color:var(--cyan);">📖 數位大法官・隨身法典（課本重點整理）</h3>
+        <button class="icon-btn" id="closeCodexBtn" type="button">✖ 關閉</button>
+      </div>
+      <div class="modal-body">
+        <div class="codex-card">
+          <h4>1. 狹義 vs. 廣義電腦犯罪（P.223）</h4>
+          <ul>
+            <li><strong>狹義電腦犯罪：</strong>專以電腦、相關資訊設備或網路為「攻擊目標」（如：刑法 358、359、360 條）。</li>
+            <li><strong>廣義電腦犯罪：</strong>犯罪的「工具或過程」牽涉到電腦或網路（如：網拍違禁品、網路散布猥褻物、釣魚簡訊詐騙）。</li>
+          </ul>
+        </div>
+        <div class="codex-card" style="border-left-color:var(--purple);">
+          <h4>2. 容易搞混的法律名詞（P.233–234）</h4>
+          <ul>
+            <li><strong>告訴乃論：</strong>須由受害人提告才偵辦（刑法 358、359、360 條）。</li>
+            <li><strong>非告訴乃論：</strong>檢察機關可主動偵查（刑法 361 入侵公務機關、362 製作犯罪電腦程式）。</li>
+            <li><strong>併科罰金（連帶）：</strong>坐牢＋繳錢；<strong>易科罰金（替代）：</strong>坐牢或繳錢二選一。</li>
+            <li><strong>罰鍰（行政罰）：</strong>行政機關開罰、不留前科；<strong>罰金（刑罰）：</strong>法院判決、會留刑事前科。</li>
+          </ul>
+        </div>
+        <div class="codex-card" style="border-left-color:var(--gold);">
+          <h4>3. 常見六大案例法條（P.224–228、235）</h4>
+          <ul>
+            <li>盜用帳號密碼登入 → <strong>刑法 358 條</strong>（入侵電腦或其相關設備）</li>
+            <li>無故取得／刪除／變更檔案 → <strong>刑法 359 條</strong>（破壞電磁紀錄）</li>
+            <li>竄改無線網路密碼干擾連線 → <strong>刑法 360 條</strong>（干擾電腦或其相關設備）</li>
+            <li>網拍隱形眼鏡等醫療器材 → <strong>藥事法</strong>（罰鍰 3 萬～15 萬元）</li>
+            <li>網路散布色情圖畫影像 → <strong>刑法 235 條</strong>（散布猥褻物品）</li>
+            <li>釣魚簡訊騙個資與小額付款 → <strong>刑法 339 條 ＆ 339-3 條</strong>（詐欺罪）</li>
+          </ul>
+        </div>
+        <div class="codex-card" style="border-left-color:var(--green);">
+          <h4>4. 著作權、個資法與 AI 法案（P.229–237）</h4>
+          <ul>
+            <li><strong>著作權：</strong>未經授權下載（非法重製）、剪輯加 Logo（改作）、上傳（公開傳輸）又開收益（營利加重）皆違法。</li>
+            <li><strong>個資法：</strong>公務機關適用國家賠償法，公務員假借職務故意違法加重刑責至 1/2；非公務機關雇主未盡監督責任須連帶賠償。每人每事件求償 500～20,000 元。</li>
+            <li><strong>歐盟 AI 四級風險：</strong>不可接受（人臉辨識/社會評分→禁止）、高風險（篩選入學/求職→需合格評定）、有限風險（生成式 AI→透明度義務）、最小/無風險（垃圾郵件過濾→無義務）。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================
+       1. 題庫資料（完整對應課本與個人前測內容）
+       ========================================= */
+    const QUESTION_BANK = [
+      // --- 關卡 1：3-1 資訊與法律 ＆ 法律名詞（8題） ---
+      {
+        id: 'q1_1',
+        stage: 1,
+        category: '關卡 1・法律名詞',
+        type: 'single',
+        text: '在法律名詞中，「告訴乃論」是指什麼意思？',
+        options: [
+          '必須由受害人提出告訴，檢察機關才會偵辦',
+          '無論受害人有沒有提告，檢察機關都可主動偵查',
+          '由警察機關直接開立罰單，不會留下刑事前科',
+          '只要繳納罰金就可以替代坐牢'
+        ],
+        answer: 0,
+        explain: '課本 P.233：「告訴乃論」案件必須由受害人提出告訴，檢察機關才會偵辦（例如刑法第 358～360 條）。'
+      },
+      {
+        id: 'q1_2',
+        stage: 1,
+        category: '關卡 1・法律名詞',
+        type: 'single',
+        text: '下列哪一項最符合「非告訴乃論」的定義？',
+        options: [
+          '受害人撤告後，檢察官就必須立刻停止偵辦',
+          '檢察機關不須等受害人提告，即可主動偵查',
+          '只涉及民事賠償，完全不會坐牢',
+          '只有未成年人觸法時才適用'
+        ],
+        answer: 1,
+        explain: '課本 P.233：「非告訴乃論」案件因危害公共利益較大，檢察機關得主動偵查。'
+      },
+      {
+        id: 'q1_3',
+        stage: 1,
+        category: '關卡 1・法律名詞',
+        type: 'single',
+        text: '法官判決「處有期徒刑三個月，併科罰金 90,000 元」，其中的「併科罰金」代表什麼？',
+        options: [
+          '可以選擇坐牢三個月，或是繳納 90,000 元二選一',
+          '只需要繳 90,000 元，不需要坐牢',
+          '要坐牢三個月，「連帶」還要繳納罰金 90,000 元',
+          '屬於行政罰，繳完錢不會留前科'
+        ],
+        answer: 2,
+        explain: '課本 P.233：「併」即連帶！併科罰金代表「坐牢＋繳錢」兩者都要執行。'
+      },
+      {
+        id: 'q1_4',
+        stage: 1,
+        category: '關卡 1・法律名詞',
+        type: 'single',
+        text: '如果判決書寫著「可易科罰金，以每日 1,000 元計」，其中的「易科罰金」是指？',
+        options: [
+          '坐牢與繳錢必須同時執行',
+          '「易」即替代，可選擇坐牢，或以繳納罰金替代坐牢',
+          '由受害人決定要罰多少錢',
+          '只需勞動服務，完全免罰金'
+        ],
+        answer: 1,
+        explain: '課本 P.233：「易」即替代！可選擇坐牢，或依每日折算金額繳納罰金來替代。'
+      },
+      {
+        id: 'q1_5',
+        stage: 1,
+        category: '關卡 1・法律名詞',
+        type: 'single',
+        text: '「罰鍰」與「罰金」長得很像，但法律效果差很多！下列敘述何者正確？',
+        options: [
+          '「罰鍰」是刑罰，會留下刑事前科',
+          '「罰金」是行政罰，像交通違規紅單一樣不留前科',
+          '「罰鍰」是行政罰不留前科；「罰金」是刑罰會留刑事前科',
+          '兩者都由警察機關開罰，沒有差別'
+        ],
+        answer: 2,
+        explain: '課本 P.233：罰鍰屬於「行政罰」（不留前科）；罰金屬於「刑罰」（由法院判決，會留下刑事前科紀錄）。'
+      },
+      {
+        id: 'q1_6',
+        stage: 1,
+        category: '關卡 1・資訊與法律',
+        type: 'single',
+        text: '關於「狹義電腦犯罪」與「廣義電腦犯罪」的區別，何者正確？',
+        options: [
+          '狹義：以電腦、設備或網路為「攻擊目標」；廣義：以電腦或網路作為犯罪「工具或過程」',
+          '狹義：只罰錢不坐牢；廣義：一定會坐牢',
+          '狹義：使用手機犯罪；廣義：使用桌上型電腦犯罪',
+          '狹義：未成年人犯罪；廣義：成年人犯罪'
+        ],
+        answer: 0,
+        explain: '課本 P.223：狹義電腦犯罪專以電腦/設備/網路為攻擊目標；廣義則是犯罪工具或過程牽涉到電腦或網路。'
+      },
+      {
+        id: 'q1_7',
+        stage: 1,
+        category: '關卡 1・妨害電腦使用罪',
+        type: 'single',
+        text: '刑法第 358～360 條都是告訴乃論，但哪兩條因危害公共安全而被列為「非告訴乃論」？',
+        options: [
+          '第 318-1 條與第 318-2 條',
+          '第 361 條（入侵公務機關電腦）與第 362 條（製作犯罪電腦程式）',
+          '第 358 條（入侵電腦）與第 359 條（破壞電磁紀錄）',
+          '第 359 條（破壞電磁紀錄）與第 360 條（干擾電腦設備）'
+        ],
+        answer: 1,
+        explain: '課本 P.234：入侵公務機關電腦（361條）與製作專供犯罪之電腦程式（362條）影響層面極廣，列為「非告訴乃論」。'
+      },
+      {
+        id: 'q1_8',
+        stage: 1,
+        category: '關卡 1・法律名詞',
+        type: 'single',
+        text: '關於「民事」與「刑事」責任的快速區分，課本 P.233 的口訣是什麼？',
+        options: [
+          '民事與坐牢有關；刑事與賠償有關',
+          '民事與賠償有關；刑事與坐牢（刑責）有關',
+          '民事由檢察官提告；刑事由警察開單',
+          '兩者只能擇一處理，不會同時發生'
+        ],
+        answer: 1,
+        explain: '課本 P.233：民事主要與「賠償」有關，刑事主要與「坐牢（刑責）」有關，許多網路犯罪會同時面臨民事與刑事責任！'
+      },
+
+      // --- 關卡 2：3-2 電腦與網路犯罪案例（6題） ---
+      {
+        id: 'q2_1',
+        stage: 2,
+        category: '關卡 2・案件審判庭',
+        type: 'single',
+        text: '【案例1】阿強用同學小游的生日猜出遊戲密碼並登入，買付費造型送給自己。這恐觸犯哪一條法律？屬於哪類犯罪？',
+        options: [
+          '刑法第 358 條（入侵電腦或其相關設備）／狹義電腦犯罪',
+          '刑法第 359 條（破壞電磁紀錄）／廣義電腦犯罪',
+          '刑法第 360 條（干擾電腦設備）／狹義電腦犯罪',
+          '藥事法／廣義電腦犯罪'
+        ],
+        answer: 0,
+        explain: '課本 P.224：無故輸入他人帳號密碼登入系統，恐觸犯刑法第 358 條「入侵電腦或其相關設備」，屬狹義電腦犯罪。'
+      },
+      {
+        id: 'q2_2',
+        stage: 2,
+        category: '關卡 2・案件審判庭',
+        type: 'single',
+        text: '【案例2】班長小花急著集合忘了登出作業系統，小美偷偷把小花的作業複製到自己帳號繳交。這恐觸犯哪一條法律？',
+        options: [
+          '刑法第 358 條（入侵電腦或其相關設備）',
+          '刑法第 359 條（破壞電磁紀錄）',
+          '刑法第 235 條（散布猥褻物品）',
+          '刑法第 339 條（普通詐欺）'
+        ],
+        answer: 1,
+        explain: '課本 P.225：無故取得、刪除或變更他人電腦之電磁紀錄（作業檔案），恐觸犯刑法第 359 條「破壞電磁紀錄」，屬狹義電腦犯罪。'
+      },
+      {
+        id: 'q2_3',
+        stage: 2,
+        category: '關卡 2・案件審判庭',
+        type: 'single',
+        text: '【案例3】小華為了讓老師連不上網，請駭客哥哥入侵並竄改學校無線網路密碼。這恐觸犯哪一條法律？',
+        options: [
+          '刑法第 358 條（入侵電腦）',
+          '刑法第 359 條（破壞電磁紀錄）',
+          '刑法第 360 條（干擾電腦或其相關設備）',
+          '刑法第 339-3 條（電腦設備詐欺）'
+        ],
+        answer: 2,
+        explain: '課本 P.226：無故干擾他人電腦或其相關設備（導致無法連上無線網路），恐觸犯刑法第 360 條，屬狹義電腦犯罪。'
+      },
+      {
+        id: 'q2_4',
+        stage: 2,
+        category: '關卡 2・案件審判庭',
+        type: 'single',
+        text: '【案例4】鈴鈴戴不慣隱形眼鏡，把剩下的隱形眼鏡放到拍賣網站轉賣，結果被強制下架。這違反了什麼法規？',
+        options: [
+          '刑法第 358 條（入侵電腦）／狹義電腦犯罪',
+          '著作權法／狹義電腦犯罪',
+          '藥事法（處 3 萬～15 萬元罰鍰）／廣義電腦犯罪',
+          '個人資料保護法／廣義電腦犯罪'
+        ],
+        answer: 2,
+        explain: '課本 P.226：隱形眼鏡屬於醫療器材，一般民眾不可在網路販售，違反《藥事法》可處 3 萬～15 萬元罰鍰，屬廣義電腦犯罪。'
+      },
+      {
+        id: 'q2_5',
+        stage: 2,
+        category: '關卡 2・案件審判庭',
+        type: 'single',
+        text: '【案例5】網友將色情卡通漫畫上傳到公開網路相簿，並隨機傳連結給國中生瀏覽下載。這恐觸犯哪條法律？',
+        options: [
+          '刑法第 235 條（散布、播送或販賣而製造猥褻物品）／廣義電腦犯罪',
+          '刑法第 360 條（干擾電腦設備）／狹義電腦犯罪',
+          '藥事法／廣義電腦犯罪',
+          '刑法第 359 條（破壞電磁紀錄）／狹義電腦犯罪'
+        ],
+        answer: 0,
+        explain: '課本 P.227：網路公開散布色情圖畫影像恐觸犯刑法第 235 條，警察可透過 IP 位址追查，屬廣義電腦犯罪。'
+      },
+      {
+        id: 'q2_6',
+        stage: 2,
+        category: '關卡 2・案件審判庭',
+        type: 'single',
+        text: '【案例6】小明收到「電信積分即將到期可換手機」假簡訊，輸入個資與小額付款驗證碼後失財。詐騙者恐觸犯？',
+        options: [
+          '刑法第 358 條（入侵電腦）',
+          '刑法第 339 條「普通詐欺」與第 339-3 條「電腦設備詐欺」',
+          '刑法第 235 條（散布猥褻物品）',
+          '僅違反藥事法，不構成刑責'
+        ],
+        answer: 1,
+        explain: '課本 P.228：利用假簡訊與釣魚網站騙取個資與小額付款，恐觸犯刑法第 339 條及第 339-3 條，屬廣義電腦犯罪。'
+      },
+
+      // --- 關卡 3：3-3 著作權法與個資法（4題，含1題複選掃雷） ---
+      {
+        id: 'q3_1',
+        stage: 3,
+        category: '關卡 3・著作權掃雷',
+        type: 'multi',
+        text: '【複選掃雷】小波未經授權下載最新電影預告片、剪輯並加上自己頻道 Logo，上傳 YouTube 還開啟營利收益。請點出她踩到的「所有」紅線！',
+        options: [
+          '非法重製（未經授權下載原片）',
+          '改作（擅自剪輯並加上自己頻道 Logo）',
+          '公開傳輸（上傳至網路影音平台）',
+          '營利行為（開啟頻道收益，刑度較重）'
+        ],
+        answers: [0, 1, 2, 3],
+        explain: '課本 P.229–230：小波未獲著作財產權人同意，同時踩到非法重製、改作、公開傳輸與營利（刑度加重）四條紅線！'
+      },
+      {
+        id: 'q3_2',
+        stage: 3,
+        category: '關卡 3・著作權法',
+        type: 'single',
+        text: '依據課本 P.229 著作權法規定，下列哪一種情況「不會」構成著作權侵害？',
+        options: [
+          '將盜版影片燒錄並低價賣給同學',
+          '僅供個人參考或符合「合理使用」範圍',
+          '把他人文章稍微改幾個字就放上自己營利部落格',
+          '未經同意將付費音樂上傳到公開雲端讓全校下載'
+        ],
+        answer: 1,
+        explain: '課本 P.229：著作僅供個人參考或「合理使用」者，不構成著作權侵害；若意圖銷售或出租牟利，刑度會更重。'
+      },
+      {
+        id: 'q3_3',
+        stage: 3,
+        category: '關卡 3・個資法罰則',
+        type: 'single',
+        text: '關於課本 P.231「國中校務系統外洩新生個資」與 P.232「電信員工托比私查住址」兩案，下列何者【錯誤】？',
+        options: [
+          '國中屬公務機關，受害學生可依國家賠償法求償',
+          '兩案在不易證明實際損害時，每人每事件皆可求償 500 元至 2 萬元',
+          '電信員工托比違法查詢，但雇主（電信公司）完全不須負連帶責任',
+          '若公務員假借職務故意洩漏個資，會加重刑責至二分之一'
+        ],
+        answer: 2,
+        explain: '課本 P.232：非公務機關的雇主（電信公司）若未盡到監督責任（如未簽署保密切結書），也可能須連帶負賠償責任！'
+      },
+      {
+        id: 'q3_4',
+        stage: 3,
+        category: '關卡 3・個資法罰則',
+        type: 'single',
+        text: '如果某國中校務系統外洩大量新生個資，同一事件造成多少人以上受害時，可以提起「團體訴訟」（最高總額 2 億元）？',
+        options: [
+          '5 人以上',
+          '10 人以上',
+          '20 人以上',
+          '100 人以上'
+        ],
+        answer: 2,
+        explain: '課本 P.231：若同一事件造成多人受害，20 人以上可提起團體訴訟，最高賠償總額為新臺幣二億元。'
+      },
+
+      // --- 關卡 4：AI 探照燈（4題） ---
+      {
+        id: 'q4_1',
+        stage: 4,
+        category: '關卡 4・歐盟 AI 法案',
+        type: 'single',
+        text: '依據歐盟《人工智慧法案》四級風險分類，「用 ChatGPT 或繪圖 AI 生成作業插圖」屬於哪一級？',
+        options: [
+          '不可接受風險（禁止使用）',
+          '高風險（需合格評定）',
+          '有限風險（須履行透明度義務）',
+          '最小或無風險（無義務）'
+        ],
+        answer: 2,
+        explain: '課本 P.236：生成式 AI（生成的圖像、音訊或影片）屬於「有限風險」，須履行透明度義務（揭露內容為 AI 生成）。'
+      },
+      {
+        id: 'q4_2',
+        stage: 4,
+        category: '關卡 4・歐盟 AI 法案',
+        type: 'single',
+        text: '如果某機構「在公共場所裝設即時人臉辨識，並自動對民眾打社會品行分數」，在歐盟 AI 法案中屬於？',
+        options: [
+          '不可接受風險（禁止）',
+          '高風險（需合格評定）',
+          '有限風險（透明度義務）',
+          '最小或無風險（無義務）'
+        ],
+        answer: 0,
+        explain: '課本 P.236：公共場所即時遠端生物識別與社會評分系統嚴重侵害人權，列為「不可接受風險（禁止）」。'
+      },
+      {
+        id: 'q4_3',
+        stage: 4,
+        category: '關卡 4・歐盟 AI 法案',
+        type: 'single',
+        text: '「Gmail 自動過濾垃圾郵件」與「含 AI 的一般電玩遊戲」，在歐盟 AI 法案中屬於哪一種風險等級？',
+        options: [
+          '不可接受風險（禁止）',
+          '高風險（需合格評定）',
+          '有限風險（透明度義務）',
+          '最小或無風險（無義務）'
+        ],
+        answer: 3,
+        explain: '課本 P.236：垃圾郵件過濾系統與包含 AI 的遊戲屬於「最小風險或無風險」，無額外法定義務。'
+      },
+      {
+        id: 'q4_4',
+        stage: 4,
+        category: '關卡 4・歐盟 AI 法案',
+        type: 'single',
+        text: '「用 AI 系統自動分析求職履歷、評估候選人或醫療器械安全零組件」，在歐盟 AI 法案中屬於哪一級？',
+        options: [
+          '不可接受風險（禁止）',
+          '高風險（需合格評定）',
+          '有限風險（透明度義務）',
+          '最小或無風險（無義務）'
+        ],
+        answer: 1,
+        explain: '課本 P.236：影響重大權益的系統（如工作申請篩選、福利資格評估、醫療器械）屬於「高風險」，需通過合格評定。'
+      }
+    ];
+
+    /* =========================================
+       2. 單機音效引擎（原生 Web Audio API，無須網路）
+       ========================================= */
+    const SoundFX = {
+      enabled: true,
+      ctx: null,
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) { /* 靜默忽略不支援音訊的環境 */ }
+      },
+      playTone(freq, type, duration, vol = 0.14, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      },
+      click() { this.playTone(520, 'sine', 0.06, 0.09); },
+      correct(combo) {
+        const boost = Math.min(combo * 35, 280);
+        this.playTone(523 + boost, 'triangle', 0.12, 0.14, 0);
+        this.playTone(659 + boost, 'triangle', 0.16, 0.15, 0.07);
+      },
+      wrong() {
+        this.playTone(210, 'sawtooth', 0.18, 0.13, 0);
+        this.playTone(155, 'sawtooth', 0.24, 0.13, 0.1);
+      },
+      win() {
+        [523, 659, 784, 1046].forEach((f, i) => {
+          this.playTone(f, 'triangle', 0.22, 0.15, i * 0.09);
+        });
+      }
+    };
+
+    /* =========================================
+       3. 點擊粒子特效系統（Canvas）
+       ========================================= */
+    const fxCanvas = document.getElementById('fxCanvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function spawnParticles(x, y, color, count = 22) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 2.5 + Math.random() * 5.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 3 + Math.random() * 4,
+          color,
+          life: 1
+        });
+      }
+    }
+
+    function animateParticles() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.18; // 重力
+        p.life -= 0.028;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        fxCtx.globalAlpha = p.life;
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+      fxCtx.globalAlpha = 1;
+      requestAnimationFrame(animateParticles);
+    }
+
+    /* =========================================
+       4. 遊戲狀態管理與邏輯
+       ========================================= */
+    const state = {
+      mode: 'full',          // 'full' | 'stage' | 'blitz'
+      stageNum: null,
+      queue: [],
+      currentIndex: 0,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      lives: 5,
+      correctCount: 0,
+      answeredCount: 0,
+      wrongRecords: [],
+      locked: false,
+      multiSelected: new Set(),
+      blitzTimeLeft: 60,
+      blitzTimerId: null
+    };
+
+    // 安全讀寫 localStorage（防止某些離線環境受限）
+    function getBestScore(key) {
+      try { return parseInt(localStorage.getItem(key) || '0', 10); } catch (e) { return 0; }
+    }
+    function saveBestScore(key, val) {
+      try {
+        if (val > getBestScore(key)) localStorage.setItem(key, String(val));
+      } catch (e) {}
+    }
+
+    function updateBestScoreUI() {
+      document.getElementById('bestFullText').textContent = `🏆 完整闖關最高分：${getBestScore('cyberjudge_best_full')}`;
+      document.getElementById('bestBlitzText').textContent = `⚡ 極速挑戰最高分：${getBestScore('cyberjudge_best_blitz')}`;
+    }
+
+    // 切換畫面
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 洗牌工具
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 啟動遊戲
+    function startGame(mode, stageNum = null) {
+      SoundFX.click();
+      clearInterval(state.blitzTimerId);
+
+      state.mode = mode;
+      state.stageNum = stageNum;
+      state.currentIndex = 0;
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.lives = 5;
+      state.correctCount = 0;
+      state.answeredCount = 0;
+      state.wrongRecords = [];
+      state.locked = false;
+
+      if (mode === 'full') {
+        state.queue = QUESTION_BANK.slice();
+      } else if (mode === 'stage') {
+        state.queue = QUESTION_BANK.filter(q => q.stage === stageNum);
+      } else if (mode === 'blitz') {
+        // 極速模式僅出單選題，並無限循環隨機抽題
+        state.queue = shuffleArray(QUESTION_BANK.filter(q => q.type === 'single'));
+        state.blitzTimeLeft = 60;
+        startBlitzTimer();
+      }
+
+      showScreen('gameScreen');
+      renderQuestion();
+    }
+
+    // 60 秒極速倒數
+    function startBlitzTimer() {
+      updateHUD();
+      state.blitzTimerId = setInterval(() => {
+        state.blitzTimeLeft--;
+        updateHUD();
+        if (state.blitzTimeLeft <= 0) {
+          clearInterval(state.blitzTimerId);
+          finishGame();
+        }
+      }, 1000);
+    }
+
+    // 更新 HUD
+    function updateHUD() {
+      const hudProgressLabel = document.getElementById('hudProgressLabel');
+      const hudProgress = document.getElementById('hudProgress');
+      const hudLifeLabel = document.getElementById('hudLifeLabel');
+      const hudLife = document.getElementById('hudLife');
+      const progressBar = document.getElementById('progressBar');
+
+      document.getElementById('hudScore').textContent = state.score;
+      const comboEl = document.getElementById('hudCombo');
+      const comboBox = document.getElementById('comboBox');
+      comboEl.textContent = state.combo >= 3 ? `🔥 ${state.combo}x (2倍)` : `${state.combo}x`;
+      if (state.combo >= 3) {
+        comboBox.classList.add('combo-active');
+      } else {
+        comboBox.classList.remove('combo-active');
+      }
+
+      if (state.mode === 'blitz') {
+        hudProgressLabel.textContent = '已答題數';
+        hudProgress.textContent = `${state.answeredCount} 題`;
+        hudLifeLabel.textContent = '剩餘秒數';
+        hudLife.textContent = `⏱️ ${state.blitzTimeLeft}s`;
+        progressBar.style.width = `${Math.max(0, (state.blitzTimeLeft / 60) * 100)}%`;
+      } else {
+        hudProgressLabel.textContent = '目前進度';
+        hudProgress.textContent = `${Math.min(state.currentIndex + 1, state.queue.length)} / ${state.queue.length}`;
+        hudLifeLabel.textContent = '法槌護盾';
+        hudLife.textContent = '❤️'.repeat(Math.max(0, state.lives)) + '🖤'.repeat(Math.max(0, 5 - state.lives));
+        progressBar.style.width = `${((state.currentIndex) / state.queue.length) * 100}%`;
+      }
+    }
+
+    // 渲染當前題目
+    function renderQuestion() {
+      if (state.mode === 'blitz' && state.currentIndex >= state.queue.length) {
+        // 極速模式題庫打完就重新洗牌繼續
+        state.queue = shuffleArray(QUESTION_BANK.filter(q => q.type === 'single'));
+        state.currentIndex = 0;
+      }
+
+      const q = state.queue[state.currentIndex];
+      state.locked = false;
+      state.multiSelected.clear();
+
+      updateHUD();
+
+      document.getElementById('qCategory').textContent = q.category;
+      document.getElementById('qTypeBadge').textContent = q.type === 'multi' ? '💣 複選掃雷（可點多項）' : '⚡ 單選快答';
+      document.getElementById('qText').textContent = q.text;
+
+      // 重設回饋與印章
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'feedback-box';
+      const stamp = document.getElementById('stampOverlay');
+      stamp.className = 'stamp-overlay';
+
+      const multiWrap = document.getElementById('multiSubmitWrap');
+      multiWrap.classList.toggle('show', q.type === 'multi');
+
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+      grid.className = q.options.length === 4 && q.options.every(o => o.length <= 16)
+        ? 'options-grid two-col'
+        : 'options-grid';
+
+      const keys = ['A', 'B', 'C', 'D'];
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.dataset.index = idx;
+        btn.innerHTML = `<span class="opt-key">${keys[idx]}</span><span>${optText}</span>`;
+
+        btn.addEventListener('click', (e) => {
+          if (state.locked) return;
+          if (q.type === 'multi') {
+            SoundFX.click();
+            if (state.multiSelected.has(idx)) {
+              state.multiSelected.delete(idx);
+              btn.classList.remove('selected');
+            } else {
+              state.multiSelected.add(idx);
+              btn.classList.add('selected');
+            }
+          } else {
+            evaluateSingleAnswer(idx, e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2);
+          }
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    // 批改單選題
+    function evaluateSingleAnswer(chosenIdx, clickX, clickY) {
+      state.locked = true;
+      state.answeredCount++;
+      const q = state.queue[state.currentIndex];
+      const isCorrect = (chosenIdx === q.answer);
+      const buttons = document.querySelectorAll('#optionsGrid .opt-btn');
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.answer) btn.classList.add('correct');
+        else if (idx === chosenIdx && !isCorrect) btn.classList.add('wrong');
+      });
+
+      handleAnswerOutcome(isCorrect, q, clickX, clickY);
+    }
+
+    // 批改複選掃雷題
+    document.getElementById('multiSubmitBtn').addEventListener('click', (e) => {
+      if (state.locked) return;
+      const q = state.queue[state.currentIndex];
+      if (state.multiSelected.size === 0) {
+        // 輕微震動提示至少選一項（不用 alert）
+        const panel = document.getElementById('questionPanel');
+        panel.classList.remove('shake');
+        void panel.offsetWidth;
+        panel.classList.add('shake');
+        SoundFX.wrong();
+        return;
+      }
+
+      state.locked = true;
+      state.answeredCount++;
+      document.getElementById('multiSubmitWrap').classList.remove('show');
+
+      const correctSet = new Set(q.answers);
+      const isCorrect = (state.multiSelected.size === correctSet.size) &&
+                        [...state.multiSelected].every(v => correctSet.has(v));
+
+      const buttons = document.querySelectorAll('#optionsGrid .opt-btn');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (correctSet.has(idx)) btn.classList.add('correct');
+        else if (state.multiSelected.has(idx)) btn.classList.add('wrong');
+      });
+
+      handleAnswerOutcome(isCorrect, q, e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2);
+    });
+
+    // 統一處理答對／答錯效果與計分
+    function handleAnswerOutcome(isCorrect, q, cx, cy) {
+      const stamp = document.getElementById('stampOverlay');
+      const fb = document.getElementById('feedbackBox');
+      const fbTitle = document.getElementById('feedbackTitle');
+      const fbText = document.getElementById('feedbackText');
+      const panel = document.getElementById('questionPanel');
+
+      if (isCorrect) {
+        state.correctCount++;
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+        const multiplier = state.combo >= 3 ? 2 : 1;
+        const gained = 100 * multiplier + state.combo * 10;
+        state.score += gained;
+
+        // 極速模式 5 連擊獎勵 +3 秒
+        let bonusMsg = '';
+        if (state.mode === 'blitz' && state.combo > 0 && state.combo % 5 === 0) {
+          state.blitzTimeLeft += 3;
+          bonusMsg = '（🔥 5連擊時間 +3 秒！）';
+        }
+
+        SoundFX.correct(state.combo);
+        spawnParticles(cx, cy, state.combo >= 3 ? '#fbbf24' : '#38bdf8', 24);
+
+        stamp.textContent = state.combo >= 3 ? `FEVER +${gained}` : `判決成立 +${gained}`;
+        stamp.className = 'stamp-overlay show';
+
+        if (state.mode === 'blitz') {
+          // 極速模式答對自動快切下一題，增加點擊爽感
+          updateHUD();
+          setTimeout(() => {
+            if (state.blitzTimeLeft > 0) goNextQuestion();
+          }, 420);
+          return;
+        }
+
+        fb.className = 'feedback-box show is-correct';
+        fbTitle.textContent = `✅ 判決正確！獲得 +${gained} 分 ${bonusMsg}`;
+        fbText.textContent = q.explain;
+      } else {
+        state.combo = 0;
+        if (state.mode !== 'blitz') {
+          state.lives--;
+        }
+        state.wrongRecords.push({
+          text: q.text,
+          explain: q.explain
+        });
+
+        SoundFX.wrong();
+        panel.classList.remove('shake');
+        void panel.offsetWidth;
+        panel.classList.add('shake');
+
+        stamp.textContent = '判決駁回！';
+        stamp.className = 'stamp-overlay stamp-wrong show';
+
+        fb.className = 'feedback-box show is-wrong';
+        fbTitle.textContent = state.mode === 'blitz' ? '❌ 答錯了！連擊中斷' : '❌ 判決失誤！扣除 1 顆護盾';
+        fbText.textContent = q.explain;
+      }
+
+      updateHUD();
+
+      // 更改按鈕文字（若為最後一題或沒血）
+      const nextBtn = document.getElementById('nextBtn');
+      if (state.mode !== 'blitz' && (state.lives <= 0 || state.currentIndex >= state.queue.length - 1)) {
+        nextBtn.textContent = '查看審判成績單 🏆';
+      } else {
+        nextBtn.textContent = '繼續下一案 ➔';
+      }
+    }
+
+    function goNextQuestion() {
+      if (state.mode !== 'blitz' && state.lives <= 0) {
+        finishGame();
+        return;
+      }
+      state.currentIndex++;
+      if (state.mode !== 'blitz' && state.currentIndex >= state.queue.length) {
+        finishGame();
+        return;
+      }
+      renderQuestion();
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      SoundFX.click();
+      goNextQuestion();
+    });
+
+    // 結算成績
+    function finishGame() {
+      clearInterval(state.blitzTimerId);
+      SoundFX.win();
+
+      if (state.mode === 'full') saveBestScore('cyberjudge_best_full', state.score);
+      if (state.mode === 'blitz') saveBestScore('cyberjudge_best_blitz', state.score);
+      updateBestScoreUI();
+
+      const acc = state.answeredCount > 0
+        ? Math.round((state.correctCount / state.answeredCount) * 100)
+        : 0;
+
+      // 稱號判定
+      let rank = '見習書記官';
+      let emoji = '📝';
+      if (acc >= 95 && state.correctCount >= 4) { rank = '👑 傳奇數位大法官'; emoji = '🏆'; }
+      else if (acc >= 80) { rank = '⚖️ 資安特級檢察官'; emoji = '🌟'; }
+      else if (acc >= 60) { rank = '🛡️ 網路法網守護者'; emoji = '🛡️'; }
+
+      document.getElementById('resultEmoji').textContent = emoji;
+      document.getElementById('resultHeading').textContent =
+        (state.mode !== 'blitz' && state.lives <= 0) ? '護盾歸零・任務提前結束！' : '審判任務完成！';
+      document.getElementById('resultRank').textContent = rank;
+      document.getElementById('resultSub').textContent =
+        `本次共作答 ${state.answeredCount} 題，答對 ${state.correctCount} 題。`;
+
+      document.getElementById('resScore').textContent = state.score;
+      document.getElementById('resAccuracy').textContent = `${acc}%`;
+      document.getElementById('resMaxCombo').textContent = `${state.maxCombo}x`;
+
+      // 錯題複習清單
+      const reviewList = document.getElementById('reviewList');
+      const reviewTitle = document.getElementById('reviewHeaderTitle');
+      reviewList.innerHTML = '';
+
+      if (state.wrongRecords.length === 0) {
+        reviewTitle.textContent = '🎉 太神啦！零失誤全對，完全掌握所有資訊法律重點！';
+      } else {
+        reviewTitle.textContent = `📌 錯題法條筆記（共 ${state.wrongRecords.length} 題，考前必看！）`;
+        state.wrongRecords.forEach((item, i) => {
+          const div = document.createElement('div');
+          div.className = 'review-item';
+          div.innerHTML = `<strong>錯題 ${i + 1}：</strong>${item.text}<br><span style="color:#94a3b8;">💡 解析：${item.explain}</span>`;
+          reviewList.appendChild(div);
+        });
+      }
+
+      showScreen('resultScreen');
+      spawnParticles(window.innerWidth / 2, window.innerHeight * 0.3, '#fbbf24', 36);
+    }
+
+    /* =========================================
+       5. 事件綁定與初始化
+       ========================================= */
+    document.getElementById('startFullBtn').addEventListener('click', () => startGame('full'));
+    document.getElementById('startBlitzBtn').addEventListener('click', () => startGame('blitz'));
+
+    document.querySelectorAll('.stage-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const s = parseInt(card.dataset.stage, 10);
+        startGame('stage', s);
+      });
+    });
+
+    document.getElementById('replayBtn').addEventListener('click', () => {
+      startGame(state.mode, state.stageNum);
+    });
+
+    function returnHome() {
+      SoundFX.click();
+      clearInterval(state.blitzTimerId);
+      updateBestScoreUI();
+      showScreen('homeScreen');
+    }
+
+    document.getElementById('backHomeBtn').addEventListener('click', returnHome);
+    document.getElementById('quitGameBtn').addEventListener('click', returnHome);
+    document.getElementById('homeLogoBtn').addEventListener('click', returnHome);
+
+    // 音效開關
+    const soundBtn = document.getElementById('soundBtn');
+    soundBtn.addEventListener('click', () => {
+      SoundFX.enabled = !SoundFX.enabled;
+      soundBtn.textContent = SoundFX.enabled ? '🔊 音效開' : '🔇 音效關';
+      if (SoundFX.enabled) SoundFX.click();
+    });
+
+    // 隨身法典 Modal 控制
+    const codexModal = document.getElementById('codexModal');
+    document.getElementById('codexBtn').addEventListener('click', () => {
+      SoundFX.click();
+      codexModal.classList.add('open');
+    });
+    document.getElementById('closeCodexBtn').addEventListener('click', () => {
+      SoundFX.click();
+      codexModal.classList.remove('open');
+    });
+    codexModal.addEventListener('click', (e) => {
+      if (e.target === codexModal) codexModal.classList.remove('open');
+    });
+
+    // 啟動動畫迴圈
+    window.onload = function () {
+      resizeCanvas();
+      updateBestScoreUI();
+      animateParticles();
+    };
+  </script>
+</body>
+</html>
