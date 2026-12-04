@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國中生靈活用 AI｜20 個必修超能力指南</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Inter + Noto Sans TC) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 隱藏橫向捲軸但保留滑動體驗 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 展開內容的平滑動畫 */
+        .card-expand {
+            animation: fadeSlide 0.25s ease-out;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-emerald-50/40 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-emerald-200/70 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- 品牌與標題 -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md flex-shrink-0">
+                    <!-- 指南針 SVG 圖示（呼應手冊封面） -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2a10 10 0 100 20 10 10 0 000-20zm3.5 6.5l-2.1 5.4-5.4 2.1 2.1-5.4 5.4-2.1z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-black tracking-tight leading-tight text-slate-900 dark:text-white">國中生靈活用 AI｜20 堂必修課</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">以人為中心・6 大主題分類・打造你的 AI 共學力</p>
+                </div>
+            </div>
+
+            <!-- 進度徽章與深色模式 -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="hidden sm:flex items-center gap-2.5 bg-emerald-50 dark:bg-slate-800 px-3.5 py-1.5 rounded-2xl border border-emerald-200/80 dark:border-slate-700 text-xs font-bold">
+                    <span id="rank-badge" class="text-emerald-700 dark:text-emerald-400">🌱 AI 新手</span>
+                    <div class="w-20 h-2 bg-emerald-200/70 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div id="global-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <span id="global-progress-text" class="text-slate-600 dark:text-slate-300">0 / 20</span>
+                </div>
+
+                <button id="theme-toggle" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="切換深淺色模式" aria-label="切換深淺色模式">
+                    <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主分頁切換列 -->
+    <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+            <nav class="flex overflow-x-auto no-scrollbar gap-2" id="main-tabs">
+                <button data-tab="lessons" class="tab-btn flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition">
+                    <span>🧭</span> 20 個分類單元
+                </button>
+                <button data-tab="labs" class="tab-btn flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition">
+                    <span>🛠️</span> 互動實驗室（3 工具）
+                </button>
+                <button data-tab="quiz" class="tab-btn flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition">
+                    <span>⚡</span> AI 超人闖關測驗
+                </button>
+            </nav>
+
+            <!-- 手機版進度顯示 -->
+            <span id="mobile-progress-text" class="sm:hidden text-xs font-extrabold text-emerald-600 dark:text-emerald-400 flex-shrink-0">0/20</span>
+        </div>
+    </div>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- ==================== 分頁一：6 大分類 × 20 個內容單元 ==================== -->
+        <section id="section-lessons" class="tab-section space-y-6">
+
+            <!-- 歡迎導言橫幅 -->
+            <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 rounded-3xl p-5 sm:p-7 text-white shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-bold">
+                        <span>✨</span> 教育部 115 年國中生 AI 學習應用手冊精華
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black tracking-tight">在 AI 時代，最重要的還是你自己！</h2>
+                    <p class="text-xs sm:text-sm text-emerald-50 max-w-2xl leading-relaxed">
+                        我們把整本 107 頁手冊濃縮成 <strong>6 大分類、20 個超好懂單元</strong>。點開卡片讀完重點，按下「✅ 我懂了！」集滿 20 顆星，就能升級成「🦸 AI 超人」！
+                    </p>
+                </div>
+
+                <!-- 搜尋框 -->
+                <div class="relative w-full lg:w-72 flex-shrink-0">
+                    <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input type="text" id="lesson-search" placeholder="快搜：幻覺、RTBF、深偽、紅綠燈..." class="w-full pl-10 pr-4 py-2.5 text-sm rounded-2xl bg-white text-slate-800 placeholder-slate-400 shadow-sm outline-none focus:ring-4 focus:ring-white/30">
+                </div>
+            </div>
+
+            <!-- 6 大分類篩選列 -->
+            <div class="flex overflow-x-auto no-scrollbar gap-2 pb-1" id="category-bar">
+                <!-- JS 動態生成 -->
+            </div>
+
+            <!-- 目前分類說明條 -->
+            <div id="category-info-bar" class="flex flex-wrap items-center justify-between gap-2 px-1">
+                <div>
+                    <h3 id="cat-heading" class="text-lg font-extrabold text-slate-900 dark:text-white">全部 20 個學習單元</h3>
+                    <p id="cat-sub" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">依序探索認識 AI、精準提問、真相查核、各科應用、倫理紅綠燈與未來素養。</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleExpandAll(true)" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition">全部展開</button>
+                    <button onclick="toggleExpandAll(false)" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition">全部收合</button>
+                </div>
+            </div>
+
+            <!-- 20 個內容單元卡片網格 -->
+            <div id="lessons-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- JS 動態生成 -->
+            </div>
+        </section>
+
+        <!-- ==================== 分頁二：互動實驗室（3 大國中生實作工具） ==================== -->
+        <section id="section-labs" class="tab-section hidden space-y-6">
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+
+                <!-- 工具一：RTBF 提問產生器 -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300">工具 1・第貳章實作</span>
+                            <h3 class="text-lg font-black mt-1">💬 RTBF 精準提問產生器</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="fillRtbfPreset('math')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 dark:bg-slate-800 text-xs font-bold transition">套用：數學</button>
+                            <button onclick="fillRtbfPreset('eng')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 dark:bg-slate-800 text-xs font-bold transition">套用：英文</button>
+                            <button onclick="fillRtbfPreset('hist')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 dark:bg-slate-800 text-xs font-bold transition">套用：歷史</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <label class="font-bold text-slate-500 block mb-1">R 角色 (Role)</label>
+                            <input id="rtbf-r" type="text" oninput="updateRtbf()" value="耐心的國中數學老師" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-500 block mb-1">B 背景 (Background)</label>
+                            <input id="rtbf-b" type="text" oninput="updateRtbf()" value="我是國一學生，對雞兔同籠應用題列式一直卡關" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-500 block mb-1">T 任務 (Task)</label>
+                            <input id="rtbf-t" type="text" oninput="updateRtbf()" value="引導我一步步列出二元一次聯立方程式" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-500 block mb-1">F 格式 (Format)</label>
+                            <input id="rtbf-f" type="text" oninput="updateRtbf()" value="每次只問我一個問題，絕對不要直接給答案" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-sky-50 dark:bg-sky-950/35 border border-sky-200 dark:border-sky-800 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-sky-700 dark:text-sky-300">✨ 組合好的滿分 Prompt：</span>
+                            <button onclick="copyRtbf()" class="px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">📋 複製提問</button>
+                        </div>
+                        <p id="rtbf-output" class="text-sm leading-relaxed text-slate-800 dark:text-slate-100 font-medium"></p>
+                    </div>
+                </div>
+
+                <!-- 工具二：作業紅綠燈小考驗 -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">工具 2・第伍章實作</span>
+                        <h3 class="text-lg font-black mt-1">🚦 AI 作業倫理「紅綠燈」檢測器</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">點選下面的校園常見情境，看看這件事是「🟢 綠燈可協助」、「🟡 黃燈須標註」還是「🔴 紅燈不可代寫」！</p>
+                    </div>
+
+                    <div id="traffic-list" class="space-y-2">
+                        <!-- JS 動態生成 -->
+                    </div>
+
+                    <div id="traffic-result" class="hidden p-4 rounded-2xl border text-sm leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- 工具三：數位公民六邊形戰士自評（即時 SVG 雷達圖） -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="flex flex-col lg:flex-row items-center gap-6">
+                    <div class="flex-1 w-full space-y-4">
+                        <div>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">工具 3・第陸章自評</span>
+                            <h3 class="text-lg sm:text-xl font-black mt-1">🛡️ 測測你是不是「數位公民六邊形戰士」</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">拖動下方六個素養的評分滑桿（1～5 分），右邊的雷達圖會即時變化，幫你找出最強項與待加強項目！</p>
+                        </div>
+
+                        <div id="hex-sliders" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                            <!-- JS 動態生成 6 組滑桿 -->
+                        </div>
+                    </div>
+
+                    <!-- 即時 SVG 六邊形雷達圖 -->
+                    <div class="w-full max-w-[290px] flex flex-col items-center space-y-2 flex-shrink-0">
+                        <svg id="hex-svg" viewBox="0 0 260 250" class="w-full h-auto"></svg>
+                        <div id="hex-summary" class="text-center text-xs font-bold px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 w-full"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 分頁三：AI 超人闖關測驗 ==================== -->
+        <section id="section-quiz" class="tab-section hidden space-y-6">
+            <div id="quiz-start" class="max-w-2xl mx-auto bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-5">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 text-3xl flex items-center justify-center">🦸</div>
+                <div>
+                    <h2 class="text-2xl font-black mb-1">國中生 AI 超人闖關測驗</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">12 道生活化情境題！測試你能不能識破 AI 幻覺、避開深偽詐騙、寫出好 Prompt 並守住隱私底線！</p>
+                </div>
+                <button onclick="startQuiz()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md transition">
+                    🚀 開始挑戰（12 題）
+                </button>
+            </div>
+
+            <div id="quiz-play" class="hidden max-w-2xl mx-auto space-y-4">
+                <div class="flex items-center justify-between bg-white dark:bg-slate-900 px-5 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <span id="q-prog" class="text-sm font-black text-emerald-600 dark:text-emerald-400">第 1 / 12 題</span>
+                        <span id="q-cat" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">分類</span>
+                    </div>
+                    <div class="text-sm font-bold text-amber-600 dark:text-amber-400">⭐ 得分：<span id="q-score">0</span></div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+                    <h3 id="q-text" class="text-lg font-extrabold leading-relaxed"></h3>
+                    <div id="q-opts" class="space-y-2.5"></div>
+                    <div id="q-exp" class="hidden p-4 rounded-2xl border text-sm leading-relaxed">
+                        <div id="q-exp-title" class="font-black text-base mb-1"></div>
+                        <p id="q-exp-body" class="text-slate-700 dark:text-slate-300"></p>
+                    </div>
+                    <div class="flex justify-between items-center pt-1">
+                        <button onclick="quitQuiz()" class="text-xs font-bold text-slate-400 hover:text-slate-600">回起始頁</button>
+                        <button id="q-next" onclick="nextQuiz()" class="hidden px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">下一題 →</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="quiz-end" class="hidden max-w-2xl mx-auto bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-5">
+                <div id="q-end-emoji" class="text-5xl">🏆</div>
+                <div>
+                    <h2 id="q-end-title" class="text-2xl font-black mb-1">挑戰完成！</h2>
+                    <p id="q-end-msg" class="text-sm text-slate-500 dark:text-slate-400"></p>
+                </div>
+                <div class="text-3xl font-black text-emerald-600 dark:text-emerald-400" id="q-end-score">0 / 12</div>
+                <button onclick="startQuiz()" class="px-7 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">🔄 再挑戰一次</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast 訊息提示框 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+        提示訊息
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. 六大分類定義 & 精準 20 個國中生學習內容單元
+           ========================================================================= */
+        const CATEGORIES = [
+            { id: 'all', icon: '🌟', name: '全部 20 單元', desc: '完整涵蓋教育部《國中生靈活用 AI》六大章節精華內容。', color: 'emerald' },
+            { id: 'cat1', icon: '🤖', name: '1. 認識 AI 夥伴', desc: '第壹章：理解 AI 怎麼學習、怎麼分類，以及為什麼它是助理不是答案機器。', color: 'emerald' },
+            { id: 'cat2', icon: '💬', name: '2. 問對問題才懂你', desc: '第貳章：學會 RTBF 提問公式、多輪對話技巧與 AI 繪圖隱私提醒。', color: 'sky' },
+            { id: 'cat3', icon: '🕵️', name: '3. 真相大追蹤', desc: '第參章：識破 AI 幻覺、破解釣魚與深偽詐騙、守護數位性別安全。', color: 'rose' },
+            { id: 'cat4', icon: '📚', name: '4. 專屬 AI 學伴', desc: '第肆章：五大領域各科實戰提問、讀書計畫規劃與認識 AI Agent。', color: 'violet' },
+            { id: 'cat5', icon: '⚖️', name: '5. AI 倫理與紅綠燈', desc: '第伍章：保持認知投入、五大倫理價值、作業紅綠燈與三條資安底線。', color: 'amber' },
+            { id: 'cat6', icon: '🚀', name: '6. 思辨未來公民', desc: '第陸章：AI 時代兩大職業、數位公民六邊形戰士與四大使用原則。', color: 'teal' }
+        ];
+
+        const LESSONS_20 = [
+            // --- 分類一：認識 AI 夥伴 (3 個) ---
+            {
+                id: 'u01', num: '01', cat: 'cat1', catLabel: '認識 AI 夥伴', badge: '原理入門',
+                title: 'AI 是怎麼變聰明的？（像學騎腳踏車一樣！）',
+                hook: '看大量例子 → 找規律 → 答錯再調整，越練越準！',
+                summary: 'AI 學習就像你學騎腳踏車，跌倒一次就調整平衡。它透過「輸入大量資料 → 發現模式 → 產出答案 → 答錯再微調」反覆練習，這就是深度學習與人工神經網路的秘密。',
+                points: [
+                    '<strong>學習四步驟：</strong>看大量例子（輸入資料）→ 找出規律（發現模式）→ 給出答案 → 答錯再調整！',
+                    '<strong>技術小彩蛋：</strong>答錯後自動微調神經元「權重」的過程，叫做<strong>反向傳播 (Backpropagation)</strong>。',
+                    '<strong>核心觀念：</strong>AI 很像懂你，但其實它是在用數學統計「猜下一步」。'
+                ],
+                tip: 'AI 不是天生萬能的魔法，而是靠「大量例子＋反覆修正」練出來的統計工具！'
+            },
+            {
+                id: 'u02', num: '02', cat: 'cat1', catLabel: '認識 AI 夥伴', badge: '兩種分法',
+                title: 'AI 的兩種分類：鑑別型 vs. 生成型｜通用型 vs. 教育型',
+                hook: '臉部解鎖跟 ChatGPT 不一樣？兩種分類法一次搞懂！',
+                summary: '依「功能」可分為幫你辨識分類的鑑別型 AI，與幫你創造新內容的生成型 AI；依「情境」則分為功能廣泛的通用型 AI，與專為學習設計的教育型 AI（如因材網 e 度）。',
+                points: [
+                    '<strong>鑑別型 AI（這是什麼？）：</strong>擅長辨識、分類與推薦。例：臉部解鎖、垃圾郵件過濾、Spotify 推歌、因材網分析弱點。',
+                    '<strong>生成型 AI（幫我創造！）：</strong>依指令產出新文字、圖片或音樂。例：ChatGPT、Gemini、AI 繪圖。',
+                    '<strong>通用型 vs. 教育型：</strong>通用型（ChatGPT/Gemini）可能直接給答案或出錯；教育型（<strong>教育部因材網 e 度、酷英網</strong>）會引導你思考，更適合自主練習！'
+                ],
+                tip: '這兩種分法可以同時成立（不是四選一），同一款工具可能同時具備多種功能。'
+            },
+            {
+                id: 'u03', num: '03', cat: 'cat1', catLabel: '認識 AI 夥伴', badge: '慢用 AI',
+                title: 'AI 是「學習助理」，不是「答案機器」',
+                hook: '試試「慢用 AI」：請它問你問題，而不是直接給答案！',
+                summary: 'AI 具備「預測、分類、生成」三大能力，但每一個都會出錯。把 AI 當成理解助手、練習夥伴與表達教練，並落實「慢用 AI」，才不會交出作業卻考試全不會。',
+                points: [
+                    '<strong>AI 三大好角色：</strong>① 理解助手（用生活例子解釋二次函數）② 練習夥伴（出文法題）③ 表達教練（幫你潤飾句子）。',
+                    '<strong>慢用 AI 魔法句：</strong>「請不要直接給我答案，先問我幾個問題，幫我自己想出解法。」',
+                    '<strong>使用四原則：</strong>1. 先自己想 5 分鐘再問 2. 看完要查證 3. 用了要誠實標註 4. 最終由你決定（心事煩惱要找真人朋友或大人，AI 沒有真實情感）。'
+                ],
+                tip: 'AI 做完了，不代表你學會了！讓 AI 扮演蘇格拉底老師引導思考，大腦才會變強。'
+            },
+
+            // --- 分類二：問對問題才懂你 (4 個) ---
+            {
+                id: 'u04', num: '04', cat: 'cat2', catLabel: '問對問題才懂你', badge: '必背公式',
+                title: 'RTBF 四步驟精準提問法：角色＋任務＋背景＋格式',
+                hook: '問得越模糊，答案越隨機；用 RTBF 讓 AI 一秒懂你！',
+                summary: '你輸入給 AI 的任務說明叫做提示詞 (Prompt)。就像請朋友幫忙買東西要說清楚品項與數量，掌握 RTBF 四個元素，就能讓 AI 給出量身打造的精準回答。',
+                points: [
+                    '<strong>R 角色 (Role)：</strong>希望 AI 像誰回答？（例：耐心的國中地理老師）',
+                    '<strong>T 任務 (Task)：</strong>要 AI 幫你做什麼？（例：整理氣候變遷 3 個原因與 2 個影響）',
+                    '<strong>B 背景 (Background)：</strong>你的年級與需求？（例：我是國二生，要做 5 分鐘上台報告）',
+                    '<strong>F 格式 (Format)：</strong>答案要長什麼樣子？（例：條列式、每點不超過兩句、附臺灣例子）'
+                ],
+                tip: 'Prompt 不是魔法咒語！比會下 Prompt 更重要的是你的「判斷力、修正力、查證力」。'
+            },
+            {
+                id: 'u05', num: '05', cat: 'cat2', catLabel: '問對問題才懂你', badge: '避雷指南',
+                title: '別踩雷！國中生最常犯的 5 個 Prompt 錯誤',
+                hook: '只打「幫我做報告」或「解釋摩擦力」，結果拿到一堆火星文？',
+                summary: '手冊盤點了五種最常見的 NG 問法：問題太短太模糊、一次問太多問題、沒有指定格式、沒有說明背景，以及只要答案不要過程。',
+                points: [
+                    '<strong>問題太模糊／沒說背景：</strong>AI 不知道你是國中生，容易用大學程度回答 → 加入 R+T+B+F。',
+                    '<strong>一次問太多問題：</strong>AI 容易漏答或敷衍 → 拆開分次問，一次專注一個問題。',
+                    '<strong>沒指定格式：</strong>給你難消化的長篇大論 → 明確規定「條列、步驟、表格、200字內」。',
+                    '<strong>只要答案不要過程：</strong>抄完還是不懂 → 請 AI 說明「為什麼」與「怎麼做到」。'
+                ],
+                tip: '每次問完 AI 做「三步後設反思」：① 我先想了什麼 ② AI 補充了什麼 ③ 我最後如何判斷。'
+            },
+            {
+                id: 'u06', num: '06', cat: 'cat2', catLabel: '問對問題才懂你', badge: '進階對話',
+                title: '多輪對話三絕招：引導 AI 越答越好',
+                hook: 'AI 第一輪答不好別急著關掉！用三招把它調教成神隊友。',
+                summary: '真正厲害的使用者不會只問一輪就結束，而是把互動當作「對話旅程」，透過具體反饋、追問深挖與角色切換，讓理解越來越深入。',
+                points: [
+                    '<strong>招式 1・具體反饋法：</strong>說清楚「哪裡不滿意＋想要什麼替代方案」（例：解釋黑洞太難了，請比喻成廚房排水孔）。',
+                    '<strong>招式 2・追問深挖法：</strong>把感興趣的部分拉出來深挖（例：我想深入了解 228 事件對政治、文化、社會三面向的長期影響）。',
+                    '<strong>招式 3・角色切換法：</strong>從不同立場看同一議題（例：分別從學生、家長、心理學家、工程師角度看社群媒體影響）。'
+                ],
+                tip: '英文寫作時可先請 AI「只標錯不給正解」→ 自己改完再請 AI 檢核 → 整理錯題表出練習題！'
+            },
+            {
+                id: 'u07', num: '07', cat: 'cat2', catLabel: '問對問題才懂你', badge: '繪圖與隱私',
+                title: '文字生成圖像 ＆ 上傳照片前的個資大危機',
+                hook: '你的臉是個資，朋友的臉也是個資，玩 AI 公仔前先等等！',
+                summary: '用「主體＋場景＋風格＋氛圍＋技術參數」能讓 AI 畫出各科視覺教材，但 AI 圖像常翻車（六根手指、穿錯朝代、亂碼文字），且亂傳合照可能外洩隱私！',
+                points: [
+                    '<strong>圖像 Prompt 五元素：</strong>主體（橘貓）＋場景（下雨日本小鎮窗台）＋風格（吉卜力動畫）＋氛圍（溫馨懷舊）＋參數（柔和光線）。',
+                    '<strong>AI 繪圖常見翻車：</strong>六根手指、宋朝人穿清朝衣服、臺北 101 變形、中文字變亂碼。',
+                    '<strong>上傳照片三確認：</strong>玩 AI 公仔、友情紀念圖前務必確認① 平臺是否保存拿去訓練？② 朋友同意了嗎？③ 隱私政策寫了什麼？'
+                ],
+                tip: '分享 AI 圖片要標示「此為 AI 生成」，絕不可偽造真實人物形象傷害他人！'
+            },
+
+            // --- 分類三：真相大追蹤 (4 個) ---
+            {
+                id: 'u08', num: '08', cat: 'cat3', catLabel: '真相大追蹤', badge: '幻覺破解',
+                title: 'AI 也會一本正經胡說八道：認識「AI 幻覺」',
+                hook: '鄭成功建立臺灣共和國？48 ÷ 6 = 6？揭開 AI 腦補真相！',
+                summary: '生成式 AI 的本質是「預測下一個最可能出現的字」而非「理解事實」。當它不知道答案時，為了滿足你的要求就會自信地腦補捏造，稱為 AI 幻覺 (Hallucination)。',
+                points: [
+                    '<strong>真實翻車案例：</strong>美國紐約律師用 ChatGPT 寫訴狀，竟引用 6 個 AI 捏造的假判例而面臨懲處！',
+                    '<strong>三種常見錯誤：</strong>① <strong>幻覺</strong>（自創歷史、畫六根手指、算錯數學）② <strong>資料過期</strong>（不知最新事件）③ <strong>資料偏見</strong>（對臺灣在地文化不熟）。',
+                    '<strong>記住口訣：</strong>聽起來很流暢 ≠ 真的發生過！重要歷史年份、數字與科學數據一定要查證。'
+                ],
+                tip: 'AI 是統計機率模型，不是萬能百科全書，千萬別被它「非常有自信」的語氣唬住了！'
+            },
+            {
+                id: 'u09', num: '09', cat: 'cat3', catLabel: '真相大追蹤', badge: '查核神技',
+                title: '媒體識讀九字訣與五大事實查核神器',
+                hook: '「勿輕信、要審視、勤查證」＋ 免費查核平臺清單！',
+                summary: '面對可疑訊息或 AI 回答，先做「讀懂 → 懷疑 → 查證」三步驟，並善用「反向追蹤」與「交叉驗證」，打破同溫層與慣性思維。',
+                points: [
+                    '<strong>審視資訊三問：</strong>① 誰說的（有公信力嗎）？② 何時發布（舊聞當新聞？）③ 合不合理（有無煽動憤怒或恐慌情緒？）。',
+                    '<strong>兩大查核心法：</strong>「反向追蹤」要 AI 給來源連結並核對；「交叉驗證」用兩個 AI 比對（說法不同就是必查警訊！）再查課本或官網。',
+                    '<strong>臺灣實用查核平臺：</strong>臺灣事實查核中心 (TFC)、MyGoPen、LINE 訊息查證、Cofacts 真的假的、Google 事實查核、TinEye 以圖搜圖、數發部網路詐騙通報查詢網。'
+                ],
+                tip: '兩個 AI 給一樣的答案「也不一定全對」，但只要給「不一樣的答案」，就絕對要查課本與官網！'
+            },
+            {
+                id: 'u10', num: '10', cat: 'cat3', catLabel: '真相大追蹤', badge: '反詐必學',
+                title: '破解釣魚簡訊、假冒名人與「深偽 (Deepfake)」8 招',
+                hook: '領文化幣網址結尾是 .net？網紅叫你投 500 翻倍？快拉紅色警報！',
+                summary: 'AI 變臉與變聲技術（深偽 Deepfake）常被詐騙集團用來假冒親友或網紅。認清政府網址、識破視訊破綻，遇到急迫要求匯款立刻冷靜打 165！',
+                points: [
+                    '<strong>簡訊釣魚三大破綻：</strong>① 臺灣政府網址必含 <strong>.gov.tw</strong>（看到 .net / .xyz 快逃！）② 寫「限 2 小時逾時作廢」製造恐慌 ③ 要求輸入銀行密碼。',
+                    '<strong>假冒名人詐騙：</strong>只在私密社群或限動喊「穩賺不賠、翻倍」、夾雜異常字體用語，但官方藍勾勾粉專完全沒提。',
+                    '<strong>識破深偽假視訊 8 招（精選）：</strong>請對方<strong>左右轉頭或臉前揮手</strong>（臉會模糊破綻）、看眨眼頻率與嘴型、看背景文字是否扭曲、聽是否缺自然背景音、與家人約定<strong>通關密語</strong>！'
+                ],
+                tip: '遇可疑金錢要求：冷靜、多管道查證、上「165 打詐儀錶板」或直接撥打 165 反詐騙專線！'
+            },
+            {
+                id: 'u11', num: '11', cat: 'cat3', catLabel: '真相大追蹤', badge: '安全防護',
+                title: '數位隱形浮水印、大腦不外包 ＆ 拒絕數位性別暴力',
+                hook: '遇到惡意合成不雅影像怎麼辦？牢記「不刪除、不答應、告訴大人」！',
+                summary: '現在許多 AI 工具會嵌入「數位隱形浮水印」與「內容憑證 (CR)」記錄生成歷程。但更關鍵的是「別把大腦外包」，以及學會保護自己免受深偽數位性別暴力傷害。',
+                points: [
+                    '<strong>數位隱形浮水印與內容憑證 (CR)：</strong>幫助追蹤圖片是否由 AI 生成與修改（例：手冊中 pH 值圖片局部重繪後雖修了拼字，卻又生出 0~20 的錯誤比色卡）。',
+                    '<strong>大腦不外包：</strong>就算用 AI 幫你抓圖片錯誤，AI 還是可能漏掉「青花菜≠花椰菜」、「長髮做實驗要綁起來」等細節，人腦審閱不可少！',
+                    '<strong>拒絕數位性別暴力：</strong>用 AI 合成不雅照開玩笑是嚴重違法（警方能追 IP 數位足跡留案底）。萬一受害牢記三步驟：① <strong>不要刪除</strong>（截圖存證）② <strong>不要答應</strong>威脅 ③ 第一時間<strong>告訴大人</strong>或聯繫 iWIN / 性影像處理中心。'
+                ],
+                tip: '遇到數位性別暴力時，你完全沒有錯，該丟臉的是加害者，勇敢截圖求助！'
+            },
+
+            // --- 分類四：專屬 AI 學伴 (3 個) ---
+            {
+                id: 'u12', num: '12', cat: 'cat4', catLabel: '專屬 AI 學伴', badge: '工具挑選',
+                title: '聰明選用 AI 工具的「準備三步驟」',
+                hook: '寫作、算數、畫圖各有神隊友，用錯工具事倍功半！',
+                summary: '開啟你的專屬 AI 學伴前，先做好三項準備：看懂隱私條款與年齡限制、依任務挑對專長工具，並注意模型版本與知識更新時間。',
+                points: [
+                    '<strong>1. 檢視隱私條款與年齡限制：</strong>確認對話是否會被拿去訓練模型，絕不輸入身分證字號、住址與密碼。',
+                    '<strong>2. 選對工具做對事：</strong>文章摘要翻譯選語言模型；畫概念圖選圖像生成（如因材網 e 度繪圖精靈）；複雜運算選邏輯推理強的模型。',
+                    '<strong>3. 留意版本與知識截止日：</strong>新版本通常出錯率更低；無法連網的 AI 可能會給你過時資訊。'
+                ],
+                tip: '先釐清自己的學習任務目的，再挑選最合適的 AI 神隊友！'
+            },
+            {
+                id: 'u13', num: '13', cat: 'cat4', catLabel: '專屬 AI 學伴', badge: '全科百寶箱',
+                title: '十二年國教五大領域：AI 提問實戰範例',
+                hook: '從文言文、牛頓定律、荷西治臺到體適能菜單，全科都能學！',
+                summary: 'AI 能把艱澀文字變有趣、把抽象概念變具體畫面。只要善用比喻與情境提問，不論語文、數理、社會、藝健還是科技綜合，都能大幅升級理解力。',
+                points: [
+                    '<strong>語文領域：</strong>用現代生活翻譯《兒時記趣》並列修辭；扮外國遊客練習捷運指路英文對話，錯了用括號溫柔糾正。',
+                    '<strong>數理自然：</strong>用「包裝紙拼圖」懂立體展開圖、「溜滑板」懂牛頓三大定律、「快遞物流」懂血液循環、「擬人化對話」懂氧化還原。',
+                    '<strong>社會／藝健／科綜：</strong>表格比較荷蘭與西班牙治臺、「溜滑梯」記臺灣河川坡陡流急、漢堡比喻音樂 ABA 三段體、圖書館找書比喻二分搜尋法、設計 800 公尺居家體適能課表。'
+                ],
+                tip: '各科防雷必做：數學一定要自己紙筆驗算、社會與自然一定要核對課本年份與實驗定律！'
+            },
+            {
+                id: 'u14', num: '14', cat: 'cat4', catLabel: '專屬 AI 學伴', badge: '進階未來',
+                title: '段考時間管理秘書 ＆ 認識主動型「AI Agent」',
+                hook: '一般 AI 像圖書館員，AI Agent 就像會自己動手的「專屬學習特助」！',
+                summary: 'AI 除了能幫你排番茄鐘讀書計畫、治拖延症與做錯題分析外，最新趨勢是具備自主拆解目標能力的「人工智慧代理人 (AI Agent)」。',
+                points: [
+                    '<strong>讀書管理四招：</strong>請 AI 導入「番茄鐘工作法」排 14 天考前計畫、設計「課後 30 分鐘專注挑戰」、統整心智圖大綱、診斷數學錯題弱點。',
+                    '<strong>AI Agent 三大超能力：</strong>① 自主目標拆解（分析錯題→出題→檢查）② 感知與記憶（讀懂你上傳的筆記）③ 主動用工具上網查資料、除錯。',
+                    '<strong>AI Agent 四大風險：</strong>思考退化、授權過多導致隱私外洩、做錯事的責任仍在人類身上、一開始產生幻覺會造成連環出錯！'
+                ],
+                tip: 'AI 越具備自主性，你就越需要保持批判思考與人類監督！'
+            },
+
+            // --- 分類五：AI 倫理與紅綠燈 (3 個) ---
+            {
+                id: 'u15', num: '15', cat: 'cat5', catLabel: 'AI 倫理與紅綠燈', badge: '大腦保護',
+                title: '認知投入 vs. 認知卸載 ＆ 使用 AI「停看聽」',
+                hook: '過度靠 GPS 導航會變路癡，過度靠 AI 代想會讓大腦退化！',
+                summary: '把思考工作完全外包給 AI 稱為「認知卸載」，長期會讓能力下降。保持「認知投入」並養成「停、看、聽」習慣，才能讓 AI 成為大腦加速器。',
+                points: [
+                    '<strong>認知投入（正確）：</strong>請 AI 解釋後「用自己的話再說一遍」、把答案當起點再去查資料、自己動腦解 AI 出的練習題。',
+                    '<strong>認知卸載（避免）：</strong>直接複製貼上當自己懂了、連計算過程都丟給 AI 只看結果、從不質疑。',
+                    '<strong>停看聽三原則：</strong><strong>停</strong>（問前自己先想 30 秒）→ <strong>看</strong>（仔細讀出重點與可疑處）→ <strong>聽</strong>（查課本、可信網站或問老師交叉比對）。'
+                ],
+                tip: '使用前先問自己：「做這件事是為了讓我學到東西，還是只想交出一份東西？」'
+            },
+            {
+                id: 'u16', num: '16', cat: 'cat5', catLabel: 'AI 倫理與紅綠燈', badge: '核心價值',
+                title: 'AI 倫理困境 ＆ 五大核心價值',
+                hook: '自駕車緊急時該撞行人還是撞護欄？科技沒有對錯，重點是人的選擇！',
+                summary: 'AI 倫理最終指向「什麼對人類有益」，這是 AI 無法替我們回答的價值判斷。全球與我國皆強調五大核心價值來守護人類福祉。',
+                points: [
+                    '<strong>1. 公平性：</strong>AI 不應對不同族群、性別、文化產生歧視或偏見。',
+                    '<strong>2. 透明性：</strong>應能理解 AI 如何做決策，不該是個完全看不懂的黑盒子。',
+                    '<strong>3. 問責性：</strong>AI 造成傷害時，設計者與使用者都須承擔相應責任。',
+                    '<strong>4. 隱私保護 ＆ 5. 人類主導：</strong>未經同意不得收集個資；升學、醫療等重要決定必須由人類最終把關。'
+                ],
+                tip: '五大價值口訣：「公、透、責、隱、人」（公平、透明、問責、隱私、人類主導）！'
+            },
+            {
+                id: 'u17', num: '17', cat: 'cat5', catLabel: 'AI 倫理與紅綠燈', badge: '校園守則',
+                title: '作業紅綠燈、資安三底線 ＆ 學術誠信標示',
+                hook: '寫作潤飾、找靈感可以，但全文代寫就是紅燈作弊！',
+                summary: '使用 AI 輔助學習不等於作弊，黃金標準是「你能不能用自己的話解釋整份作品」。同時務必守住三條絕不輸入 AI 的資料底線！',
+                points: [
+                    '<strong>作業紅綠燈：</strong>🟢 <strong>綠燈</strong>（備考出題、解釋數學步驟、查翻譯對照）；🟡 <strong>黃燈須標註</strong>（大幅潤飾作文、生成簡報插圖、整理報告架構）；🔴 <strong>紅燈禁止</strong>（全文代寫作文/日記心得、整組報告全靠 AI、直接抄數學答案）。',
+                    '<strong>三條絕不輸入底線：</strong>① 同儕照片不上傳（涉肖像權）② 帳號密碼不輸入（涉資安詐騙）③ 個人及他人個資不輸入（姓名+校班學號、電話、未公布考題、家人病歷收入）。',
+                    '<strong>誠信標示範例：</strong>在作品末尾註明「本文由本人撰寫，過程中使用 AI 輔助文法潤飾，觀點均由本人決定」。'
+                ],
+                tip: '學術誠信黃金標準：「AI 幫我想到了，但這個作品是我自己完成的！」'
+            },
+
+            // --- 分類六：思辨未來公民 (3 個) ---
+            {
+                id: 'u18', num: '18', cat: 'cat6', catLabel: '思辨未來公民', badge: '職涯探索',
+                title: 'AI 時代的兩大職業方向：打造 AI vs. 與 AI 協作',
+                hook: 'AI 不會取代人，但工作機會是留給「會用 AI 的人」！',
+                summary: '未來你不需要成為工程師才能在 AI 時代發光！職涯大致分為「打造 AI 的建築師」與「各行各業與 AI 協作的增能專才」兩條康莊大道。',
+                points: [
+                    '<strong>打造 AI 的人（技術＋責任）：</strong>機器學習工程師、資料科學家、AI 研究員、AI 安全與倫理顧問；需培養程式 (Python)、統計數學與倫理風險思維。',
+                    '<strong>與 AI 協作的人（跨界增能）：</strong>AI 增能設計師、AI 輔助教師、文創工作者、行銷分析師、法律分析助理；需培養 Prompt 提問、批判查證、設計思考與跨域溝通力。',
+                    '<strong>未來致勝關鍵：</strong>厲害的人不再是腦中背最多知識的人，而是最懂得與 AI 協作解決問題的人！'
+                ],
+                tip: '不管走哪一條路，都要培養「持續學習」與「對科技影響負責」的態度。'
+            },
+            {
+                id: 'u19', num: '19', cat: 'cat6', catLabel: '思辨未來公民', badge: '六邊形戰士',
+                title: '數位公民六邊形戰士 ＆ 四大網路法律責任',
+                hook: '網路不是法外之地！現實中不能做的事，網路上也絕不要做。',
+                summary: '數位公民素養不只是會用電腦，更包含六大面向的能力，以及清楚知道盜圖、盜帳號、造謠辱罵背後的法律代價。',
+                points: [
+                    '<strong>六大面向：</strong>① 數位技能與媒體識讀 ② 良好科技習慣（防沉迷與<strong>科技冷漠</strong>）③ 維護網路「第二形象」聲譽 ④ 保護數位隱私與足跡 ⑤ 了解數位法律 ⑥ 網路禮儀與數位倫理。',
+                    '<strong>四大法律責任：</strong><strong>民事</strong>（肖像權、著作權）｜<strong>刑事</strong>（妨害電腦使用罪、散布猥褻物品罪、妨害名譽罪）｜<strong>兒少保護</strong>（兒少性剝削防制條例）｜<strong>行政法規</strong>（個人資料保護法）。'
+                ],
+                tip: '留言發文前先停 3 秒想：「這句話會不會害到別人？會不會讓未來的自己後悔？」'
+            },
+            {
+                id: 'u20', num: '20', cat: 'cat6', catLabel: '思辨未來公民', badge: '終極總結',
+                title: '成為 AI 超人：數位時代四大使用原則與素養架構',
+                hook: '以人為中心的思維，連結 AI 技術、學習、倫理與系統設計！',
+                summary: '我國《學生 AI 素養架構》將「以人為中心的思維」放在最核心。牢記最後四大原則，你就是能駕馭科技、勇敢創新的未來公民！',
+                points: [
+                    '<strong>原則 1・理解原理不盲從：</strong>把 AI 當思考起點，不讓 AI 取代自己動腦。',
+                    '<strong>原則 2・別全信要自己查證：</strong>對數字、日期、人名等具體事實特別謹慎，多方比對。',
+                    '<strong>原則 3・誠實標註資訊透明：</strong>作品與報告有 AIGC 參與就誠實說明，尊重自己與他人。',
+                    '<strong>原則 4・遵守法律利己利他：</strong>保護隱私、尊重著作權與創用 CC 授權，做個負責任的 AI 主人！'
+                ],
+                tip: '恭喜讀完 20 堂課！快去「互動實驗室」與「AI 超人闖關測驗」大展身手吧！'
+            }
+        ];
+
+        /* =========================================================================
+           2. 互動實驗室資料（RTBF 預設、作業紅綠燈情境、六邊形滑桿）
+           ========================================================================= */
+        const RTBF_PRESETS = {
+            math: {
+                r: '引導式的蘇格拉底數學導師',
+                b: '我是國一學生，正在學二元一次聯立方程式的雞兔同籠應用題',
+                t: '一步步引導我自己列出方程式與解題',
+                f: '每次只問我一個問題，絕對不要直接給我算式與答案'
+            },
+            eng: {
+                r: '親切的外國遊客',
+                b: '我是英文基礎普通的國一學生，想練習生活英語口說',
+                t: '用英文和我練習在臺北街頭指路到最近捷運站的對話',
+                f: '採一問一答，每次只回一句話；若我有文法錯誤，在句尾用中文括號溫柔糾正'
+            },
+            hist: {
+                r: '邏輯嚴密的歷史學者',
+                b: '我是正在準備期中報告的國中生',
+                t: '比較大航海時代荷蘭與西班牙統治臺灣時期的經濟活動與傳教特色',
+                f: '用比較表格呈現，並提醒我哪兩個年份要回課本再次查證'
+            }
+        };
+
+        const TRAFFIC_SCENARIOS = [
+            {
+                id: 'tr1', text: '請 AI 扮演英文小考官，出 3 題關係代名詞選擇題讓我練習並解析。',
+                light: 'green', label: '🟢 綠燈（可協助）',
+                reason: '太棒了！請 AI 模擬出題、解釋課本概念或當陪練教練，是最能幫助大腦「認知投入」的健康用法。'
+            },
+            {
+                id: 'tr2', text: '作文草稿自己寫完後，請 AI 協助大幅潤飾語句、調整流暢度。',
+                light: 'yellow', label: '🟡 黃燈（須誠實標註 AI 協作）',
+                reason: '核心觀點是自己寫的可以請 AI 潤飾，但若「大幅修改」過，繳交時務必標註「經 AI 輔助潤飾」才符合學術誠信！'
+            },
+            {
+                id: 'tr3', text: '直接下指令「幫我寫一篇 600 字的暑假讀書心得」然後複製貼上交作業。',
+                light: 'red', label: '🔴 紅燈（不可代寫・學術不誠信）',
+                reason: '日記、作文與心得是個人思考與感受的展現，直接交出 AI 生成的全文屬於「AI 代勞」與學術不誠信！'
+            },
+            {
+                id: 'tr4', text: '用 AI 生成概念插圖放進自然科簡報，並在投影片角落標註「圖片由 AI 生成」。',
+                light: 'yellow', label: '🟡 黃燈（正確示範！）',
+                reason: '用 AI 製作說明性插圖很加分，只要記得標註「AI 生成圖片」，且絕不生成真實人物或侵權圖像就完全過關！'
+            },
+            {
+                id: 'tr5', text: '把班上同學的照片上傳給 AI，做成搞笑漫畫貼在班級群組取笑他。',
+                light: 'red', label: '🔴 紅燈（嚴重踩底線・恐觸法！）',
+                reason: '違反「同儕照片不上傳」底線！未經同意上傳他人照片涉及肖像權與個資風險，甚至可能構成霸凌或數位性別暴力。'
+            },
+            {
+                id: 'tr6', text: '數學應用題卡關，問 AI「這一步為什麼要這樣移項？」弄懂後再自己重算。',
+                light: 'green', label: '🟢 綠燈（慢用 AI 滿分用法）',
+                reason: '請 AI 解釋解題邏輯而非直接抄答案，這正是「理解助手」與「慢用 AI」的典範！'
+            }
+        ];
+
+        const HEX_DIMS = [
+            { key: 'skill', label: '1. 數位技能與媒體識讀', val: 4 },
+            { key: 'habit', label: '2. 良好科技習慣（不沉迷）', val: 3 },
+            { key: 'rep', label: '3. 尊重個人與他人聲譽', val: 4 },
+            { key: 'priv', label: '4. 保護數位隱私與足跡', val: 4 },
+            { key: 'law', label: '5. 了解網路法律責任', val: 3 },
+            { key: 'ethic', label: '6. 網路禮儀與數位倫理', val: 4 }
+        ];
+
+        /* =========================================================================
+           3. 12 題「AI 超人」情境闖關測驗
+           ========================================================================= */
+        const QUIZ_12 = [
+            { cat: '1. 認識 AI', q: '為什麼生成式 AI 有時候會一本正經地說「鄭成功在 1665 年當上民選總統」？', options: ['因為 AI 故意要捉弄國中生', '因為 AI 是靠「預測下一個最可能出現的詞」來組合句子，找不到答案時就會腦補（AI 幻覺）', '因為 AI 沒有連上藍牙', '因為歷史課本寫錯了'], ans: 1, exp: 'AI 的本質是統計機率預測而非理解事實，當它缺乏正確資料又想滿足你的問題時，就會產生「AI 幻覺」。' },
+            { cat: '1. 認識 AI', q: '下列哪一組配對完全符合「鑑別型 AI」與「生成型 AI」的區分？', options: ['臉部解鎖＝鑑別型；ChatGPT 寫草稿＝生成型', '臉部解鎖＝生成型；AI 畫插圖＝鑑別型', 'Spotify 推歌＝生成型；垃圾郵件過濾＝生成型', '兩者完全沒有差別'], ans: 0, exp: '鑑別型 AI 負責辨識、分類與推薦（臉部解鎖、垃圾信過濾）；生成型 AI 負責產生新內容（文字、圖片、音樂）。' },
+            { cat: '2. 精準提問', q: '想讓 AI 幫你準備段考，手冊推薦的「RTBF 四步驟精準提問法」是指哪四個元素？', options: ['時間、地點、價格、速度', '角色 (Role)、任務 (Task)、背景 (Background)、格式 (Format)', '複製、貼上、繳交、下課', '字體、顏色、音效、動畫'], ans: 1, exp: '記住 RTBF 口訣：「角色、任務、背景、格式」，越具體 AI 越能給出量身打造的回答！' },
+            { cat: '2. 精準提問', q: 'AI 第一次解釋「黑洞」時用了太多艱深物理名詞，你接著說：「太難了，請改用廚房排水孔來比喻讓國中生聽懂。」這運用了哪一種多輪對話技巧？', options: ['具體反饋法', '角色切換法', '複製貼上法', '放棄關閉法'], ans: 0, exp: '說清楚「哪裡不滿意＋想要什麼替代方案」正是「具體反饋法」！' },
+            { cat: '3. 真相大追蹤', q: '吱吱收到簡訊說抽中 3,000 元文化幣，網址是「https://twcp.moc-gov-tw.net/」，並寫著「限 2 小時領取，逾時作廢」。這應該拉什麼警報？為什麼？', options: ['綠色警報，趕快輸入銀行密碼領錢', '紅色警報！臺灣政府機關網址必含 .gov.tw，且用限時壓迫與索取帳密是典型釣魚詐騙', '黃色警報，先轉傳給全班同學一起填', '只要網頁有放文化部 LOGO 就一定是真的'], ans: 1, exp: '臺灣政府官方網址必含 .gov.tw（正確為 moc.gov.tw），看到 .net、限時恐慌與要銀行密碼就是 100% 釣魚詐騙！' },
+            { cat: '3. 真相大追蹤', q: '視訊通話時懷疑對方是詐騙集團用「深偽 (Deepfake)」變臉假冒親友，哪一招最能當場識破？', options: ['立刻匯款測試他收不收得到', '請對方左右轉頭或在臉前快速揮手，觀察臉部是否模糊破綻，並核對家人通關密語', '把自己的螢幕調暗一點', '只聽對方聲音乾不乾淨就好，聲音越乾淨越是真的'], ans: 1, exp: '深偽視訊在轉頭與手部遮擋臉部時容易出現模糊不協調；另外 AI 音訊往往過於「乾淨」、缺乏自然背景雜音，也是破綻之一！' },
+            { cat: '3. 真相大追蹤', q: '如果不幸遇到有人用 AI 合成你的不雅影像威脅你（數位性別暴力），正確的「三步驟」保護做法為何？', options: ['立刻刪除對話假裝沒發生，並給對方錢了事', '不要刪除（先截圖存證）、不要答應威脅、第一時間告訴爸媽老師或聯繫 iWIN', '自己去匿名網站罵回去', '覺得很丟臉不敢跟任何人說'], ans: 1, exp: '牢記三步驟：「不刪除（截圖留證據）、不答應、告訴大人」！受害者沒有錯，警方可追查數位足跡。' },
+            { cat: '4. 專屬 AI 學伴', q: '手冊介紹的新世代「AI Agent（人工智慧代理人）」跟一般傳統生成式 AI 最大的不同點是什麼？', options: ['AI Agent 只能用來玩遊戲', '一般 AI 是你問一句答一句（被動）；AI Agent 能自主拆解目標、使用工具、自我修正並執行任務（主動）', 'AI Agent 永遠不會產生幻覺也不會出錯', 'AI Agent 不需要人類監督'], ans: 1, exp: 'AI Agent 就像專屬特助能主動拆解目標與用工具，但仍有思考退化、隱私授權與幻覺連環出錯等風險，更需要人類監督！' },
+            { cat: '5. AI 倫理', q: '如果寫作業時每次都直接把題目丟給 AI、完全不動腦就複製貼上，長期下來大腦思考力退化，這稱為什麼現象？', options: ['認知投入 (Cognitive Engagement)', '認知卸載 (Cognitive Offloading)', '反向傳播 (Backpropagation)', '數位浮水印'], ans: 1, exp: '把思考完全外包給工具就是「認知卸載」；我們要保持「認知投入」，讓 AI 幫自己想得更深！' },
+            { cat: '5. AI 倫理', q: '關於「絕對不能輸入 AI 的資料三條底線」，下列哪一項行為是「絕對禁止」的？', options: ['用「A 同學」當代稱請 AI 幫忙想情境劇本', '把自己的學校、班級、學號、電話與未經同意的同學照片輸入 AI', '請 AI 幫自己出三題國中生物選擇題', '請 AI 用生活例子解釋氧化還原反應'], ans: 1, exp: '三條底線：同儕照片不上傳、帳號密碼不輸入、個人及他人私密個資不輸入！' },
+            { cat: '6. 思辨未來', q: '面對 AI 時代的未來職涯，手冊最強調哪一句觀念？', options: ['所有人類的工作三年內都會被 AI 搶光', '只有會寫程式的工程師才能活下去', 'AI 不會取代人，但工作機會是留給「會用 AI 協作的人」', '以後不用學任何知識，全部問 AI 就好'], ans: 2, exp: '未來大多數工作不要求你開發 AI，但幾乎都會要求你懂得與 AI 協作、查證與解決問題！' },
+            { cat: '6. 思辨未來', q: '在網路上盜用同學的帳號發文或造謠辱罵他人，在數位法律概念上可能觸犯哪一種責任？', options: ['只是開玩笑，網路上沒有法律責任', '刑事責任（如妨害電腦使用罪、妨害名譽罪）', '只會被扣操行 1 分而已', '只要事後刪文就完全沒事'], ans: 1, exp: '網路不是法外之地！盜用帳密涉「妨害電腦使用罪」、造謠辱罵涉「妨害名譽罪」，都會留下數位足跡與法律責任。' }
+        ];
+
+        /* =========================================================================
+           4. 狀態管理與持久化
+           ========================================================================= */
+        const STORAGE_KEY = 'junior_ai_20_v1';
+        let state = {
+            learnedIds: [],   // 已點「我懂了」的單元 ID
+            darkMode: false
+        };
+        let activeCat = 'all';
+        let expandedIds = new Set(['u01']); // 預設展開第一張卡片作為示範
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) state = { ...state, ...JSON.parse(raw) };
+                else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) state.darkMode = true;
+            } catch (e) {}
+        }
+
+        function saveState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            updateProgressUI();
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(window._tTimer);
+            window._tTimer = setTimeout(() => el.classList.add('opacity-0', 'translate-y-4'), 2200);
+        }
+
+        function updateProgressUI() {
+            const done = state.learnedIds.length;
+            const total = LESSONS_20.length;
+            const pct = Math.round((done / total) * 100);
+            document.getElementById('global-progress-bar').style.width = `${pct}%`;
+            document.getElementById('global-progress-text').textContent = `${done} / ${total}`;
+            document.getElementById('mobile-progress-text').textContent = `${done}/${total}`;
+
+            const rankEl = document.getElementById('rank-badge');
+            if (done === 20) rankEl.textContent = '🦸 AI 超人達成！';
+            else if (done >= 14) rankEl.textContent = '🚀 AI 領航員';
+            else if (done >= 7) rankEl.textContent = '🕵️ AI 小偵探';
+            else rankEl.textContent = '🌱 AI 新手';
+        }
+
+        /* =========================================================================
+           5. 深淺色模式與主分頁切換
+           ========================================================================= */
+        function applyTheme() {
+            document.documentElement.classList.toggle('dark', state.darkMode);
+        }
+
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            state.darkMode = !state.darkMode;
+            applyTheme();
+            saveState();
+        });
+
+        function switchMainTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.className = `tab-btn flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition ${
+                    active ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`;
+            });
+            document.querySelectorAll('.tab-section').forEach(sec => {
+                sec.classList.toggle('hidden', sec.id !== `section-${tab}`);
+            });
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchMainTab(b.dataset.tab)));
+
+        /* =========================================================================
+           6. 分頁一：6 大分類與 20 個單元卡片渲染
+           ========================================================================= */
+        function renderCategoryBar() {
+            const bar = document.getElementById('category-bar');
+            bar.innerHTML = CATEGORIES.map(c => {
+                const active = c.id === activeCat;
+                const count = c.id === 'all' ? LESSONS_20.length : LESSONS_20.filter(u => u.cat === c.id).length;
+                return `
+                    <button onclick="selectCategory('${c.id}')" class="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition border ${
+                        active
+                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-emerald-400'
+                    }">
+                        <span>${c.icon}</span>
+                        <span>${c.name}</span>
+                        <span class="text-[11px] px-1.5 py-0.5 rounded-full ${active ? 'bg-white/25 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">${count}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.selectCategory = function(catId) {
+            activeCat = catId;
+            document.getElementById('lesson-search').value = '';
+            renderCategoryBar();
+            renderLessons();
+        };
+
+        window.toggleExpandAll = function(open) {
+            const list = getFilteredLessons();
+            if (open) list.forEach(u => expandedIds.add(u.id));
+            else list.forEach(u => expandedIds.delete(u.id));
+            renderLessons();
+        };
+
+        function getFilteredLessons() {
+            const q = (document.getElementById('lesson-search')?.value || '').trim().toLowerCase();
+            return LESSONS_20.filter(u => {
+                if (!q && activeCat !== 'all' && u.cat !== activeCat) return false;
+                if (q) {
+                    const hay = (u.title + u.hook + u.summary + u.points.join(' ') + u.tip + u.catLabel).replace(/<[^>]+>/g, '').toLowerCase();
+                    return hay.includes(q);
+                }
+                return true;
+            });
+        }
+
+        function renderLessons() {
+            const q = (document.getElementById('lesson-search')?.value || '').trim();
+            const catObj = CATEGORIES.find(c => c.id === activeCat) || CATEGORIES[0];
+            const list = getFilteredLessons();
+
+            document.getElementById('cat-heading').textContent = q ? `🔍 搜尋「${q}」結果（共 ${list.length} 單元）` : `${catObj.icon} ${catObj.name}`;
+            document.getElementById('cat-sub').textContent = q ? '已為你跨分類篩選出最相關的學習單元。' : catObj.desc;
+
+            const grid = document.getElementById('lessons-grid');
+            if (!list.length) {
+                grid.innerHTML = `<div class="md:col-span-2 text-center py-14 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 text-slate-400 font-bold">找不到相關單元，試試搜尋「幻覺」、「RTBF」、「深偽」或「紅綠燈」！</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(u => {
+                const isDone = state.learnedIds.includes(u.id);
+                const isOpen = expandedIds.has(u.id);
+                return `
+                    <article class="bg-white dark:bg-slate-900 rounded-3xl border ${isDone ? 'border-emerald-400 dark:border-emerald-700' : 'border-slate-200 dark:border-slate-800'} shadow-sm overflow-hidden flex flex-col transition">
+                        <!-- 卡片標頭（點擊展開/收合） -->
+                        <div onclick="toggleCard('${u.id}')" class="p-5 cursor-pointer hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition flex items-start justify-between gap-3">
+                            <div class="space-y-1.5 min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white text-xs font-black flex items-center justify-center flex-shrink-0">${u.num}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">${u.catLabel}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${u.badge}</span>
+                                    ${isDone ? '<span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">✅ 已掌握</span>' : ''}
+                                </div>
+                                <h4 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug">${u.title}</h4>
+                                <p class="text-xs sm:text-sm text-teal-700 dark:text-teal-300 font-semibold">💡 ${u.hook}</p>
+                            </div>
+                            <button aria-label="展開內容" class="flex-shrink-0 w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                        </div>
+
+                        <!-- 展開的詳細內容區 -->
+                        <div class="${isOpen ? 'block card-expand' : 'hidden'} px-5 pb-5 pt-1 space-y-3.5 border-t border-slate-100 dark:border-slate-800">
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-2">${u.summary}</p>
+                            <ul class="space-y-2 text-sm text-slate-700 dark:text-slate-200 leading-relaxed bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-2xl">
+                                ${u.points.map(pt => `<li class="flex items-start gap-2"><span class="text-emerald-500 font-black mt-0.5">•</span><span>${pt}</span></li>`).join('')}
+                            </ul>
+                            <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/60 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+                                <strong>📌 小叮嚀：</strong>${u.tip}
+                            </div>
+                            <div class="flex justify-end pt-1">
+                                <button onclick="toggleLearned('${u.id}')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${
+                                    isDone
+                                        ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm'
+                                        : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-900/50 dark:text-emerald-300'
+                                }">
+                                    ${isDone ? '✅ 我懂了！（點擊取消）' : '⬜ 讀完了，標記「我懂了！」'}
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        window.toggleCard = function(id) {
+            if (expandedIds.has(id)) expandedIds.delete(id);
+            else expandedIds.add(id);
+            renderLessons();
+        };
+
+        window.toggleLearned = function(id) {
+            if (state.learnedIds.includes(id)) {
+                state.learnedIds = state.learnedIds.filter(x => x !== id);
+            } else {
+                state.learnedIds.push(id);
+                if (state.learnedIds.length === 20) showToast('🎉 太強了！20 堂課全部掌握，解鎖「AI 超人」稱號！');
+                else showToast(`✅ 太棒了！已完成 ${state.learnedIds.length} / 20 個單元`);
+            }
+            saveState();
+            renderLessons();
+        };
+
+        document.getElementById('lesson-search').addEventListener('input', renderLessons);
+
+        /* =========================================================================
+           7. 分頁二：互動實驗室（RTBF 產生器、作業紅綠燈、六邊形雷達圖）
+           ========================================================================= */
+        window.fillRtbfPreset = function(key) {
+            const p = RTBF_PRESETS[key];
+            if (!p) return;
+            document.getElementById('rtbf-r').value = p.r;
+            document.getElementById('rtbf-b').value = p.b;
+            document.getElementById('rtbf-t').value = p.t;
+            document.getElementById('rtbf-f').value = p.f;
+            updateRtbf();
+        };
+
+        window.updateRtbf = function() {
+            const r = document.getElementById('rtbf-r').value.trim() || '專業老師';
+            const b = document.getElementById('rtbf-b').value.trim() || '我是國中生';
+            const t = document.getElementById('rtbf-t').value.trim() || '解釋這個觀念';
+            const f = document.getElementById('rtbf-f').value.trim() || '條列式重點';
+            document.getElementById('rtbf-output').textContent = `請你扮演一位${r}。${b}，請幫我${t}。請以「${f}」的方式呈現給我。`;
+        };
+
+        window.copyRtbf = function() {
+            const text = document.getElementById('rtbf-output').textContent;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('📋 已複製精準 Prompt！快貼去給 AI 測試看看');
+            } catch (e) {
+                showToast('請手動選取上方文字複製');
+            }
+            document.body.removeChild(ta);
+        };
+
+        // 作業紅綠燈
+        function renderTrafficList() {
+            const container = document.getElementById('traffic-list');
+            container.innerHTML = TRAFFIC_SCENARIOS.map((s, idx) => `
+                <button onclick="checkTraffic('${s.id}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-emerald-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold transition flex items-center justify-between gap-2">
+                    <span>${idx + 1}. ${s.text}</span>
+                    <span class="text-xs text-slate-400 flex-shrink-0">看燈號 →</span>
+                </button>
+            `).join('');
+        }
+
+        window.checkTraffic = function(id) {
+            const item = TRAFFIC_SCENARIOS.find(x => x.id === id);
+            const box = document.getElementById('traffic-result');
+            if (!item || !box) return;
+            const styles = {
+                green: 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-emerald-950/40 dark:border-emerald-700 dark:text-emerald-200',
+                yellow: 'bg-amber-50 border-amber-300 text-amber-900 dark:bg-amber-950/40 dark:border-amber-700 dark:text-amber-200',
+                red: 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-950/40 dark:border-rose-700 dark:text-rose-200'
+            };
+            box.className = `p-4 rounded-2xl border text-sm leading-relaxed card-expand ${styles[item.light]}`;
+            box.innerHTML = `<div class="font-black text-base mb-1">${item.label}</div><p>${item.reason}</p>`;
+        };
+
+        // 數位公民六邊形雷達圖
+        function initHexTool() {
+            const slidersEl = document.getElementById('hex-sliders');
+            slidersEl.innerHTML = HEX_DIMS.map((d, i) => `
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                    <div class="flex justify-between font-bold">
+                        <span>${d.label}</span>
+                        <span id="hex-val-${i}" class="text-emerald-600 dark:text-emerald-400">${d.val} 分</span>
+                    </div>
+                    <input type="range" min="1" max="5" value="${d.val}" oninput="updateHex(${i}, this.value)" class="w-full accent-emerald-600 cursor-pointer">
+                </div>
+            `).join('');
+            drawHexSvg();
+        }
+
+        window.updateHex = function(idx, val) {
+            HEX_DIMS[idx].val = parseInt(val, 10);
+            document.getElementById(`hex-val-${idx}`).textContent = `${val} 分`;
+            drawHexSvg();
+        };
+
+        function drawHexSvg() {
+            const svg = document.getElementById('hex-svg');
+            const cx = 130, cy = 125, maxR = 82;
+            const angles = [-90, -30, 30, 90, 150, 210].map(a => (a * Math.PI) / 180);
+
+            const makePoly = (radiusScale) => angles.map((ang, i) => {
+                const r = typeof radiusScale === 'function' ? radiusScale(i) : maxR * radiusScale;
+                return `${(cx + r * Math.cos(ang)).toFixed(1)},${(cy + r * Math.sin(ang)).toFixed(1)}`;
+            }).join(' ');
+
+            const shortLabels = ['1.技能識讀', '2.科技習慣', '3.網路聲譽', '4.隱私足跡', '5.法律概念', '6.禮儀倫理'];
+            const labelEls = angles.map((ang, i) => {
+                const lx = cx + (maxR + 24) * Math.cos(ang);
+                const ly = cy + (maxR + 20) * Math.sin(ang);
+                return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#64748b" font-size="10.5" font-weight="bold">${shortLabels[i]}</text>`;
+            }).join('');
+
+            const axes = angles.map(ang => `<line x1="${cx}" y1="${cy}" x2="${(cx + maxR * Math.cos(ang)).toFixed(1)}" y2="${(cy + maxR * Math.sin(ang)).toFixed(1)}" stroke="#cbd5e1" stroke-width="1"/>`).join('');
+
+            const dataPoints = makePoly(i => maxR * (HEX_DIMS[i].val / 5));
+
+            svg.innerHTML = `
+                <polygon points="${makePoly(1)}" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+                <polygon points="${makePoly(0.6)}" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3"/>
+                <polygon points="${makePoly(0.2)}" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                ${axes}
+                <polygon points="${dataPoints}" fill="rgba(16, 185, 129, 0.28)" stroke="#059669" stroke-width="2.5"/>
+                ${labelEls}
+            `;
+
+            const total = HEX_DIMS.reduce((s, d) => s + d.val, 0);
+            const minDim = [...HEX_DIMS].sort((a, b) => a.val - b.val)[0];
+            document.getElementById('hex-summary').textContent = `總分 ${total} / 30 分｜建議優先加強：「${minDim.label}」`;
+        }
+
+        /* =========================================================================
+           8. 分頁三：12 題「AI 超人」闖關測驗邏輯
+           ========================================================================= */
+        let qPool = [], qIdx = 0, qScore = 0, qLocked = false;
+
+        window.startQuiz = function() {
+            qPool = [...QUIZ_12].sort(() => Math.random() - 0.5);
+            qIdx = 0; qScore = 0;
+            document.getElementById('quiz-start').classList.add('hidden');
+            document.getElementById('quiz-end').classList.add('hidden');
+            document.getElementById('quiz-play').classList.remove('hidden');
+            renderQuizQ();
+        };
+
+        window.quitQuiz = function() {
+            document.getElementById('quiz-play').classList.add('hidden');
+            document.getElementById('quiz-start').classList.remove('hidden');
+        };
+
+        function renderQuizQ() {
+            qLocked = false;
+            const item = qPool[qIdx];
+            document.getElementById('q-prog').textContent = `第 ${qIdx + 1} / ${qPool.length} 題`;
+            document.getElementById('q-cat').textContent = item.cat;
+            document.getElementById('q-score').textContent = qScore;
+            document.getElementById('q-text').textContent = item.q;
+            document.getElementById('q-exp').classList.add('hidden');
+            document.getElementById('q-next').classList.add('hidden');
+
+            const letters = ['A', 'B', 'C', 'D'];
+            document.getElementById('q-opts').innerHTML = item.options.map((txt, i) => `
+                <button onclick="answerQuiz(${i})" class="q-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-400 bg-slate-50/50 dark:bg-slate-800/40 transition flex items-start gap-3">
+                    <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-slate-200 dark:bg-slate-700 font-bold text-xs flex items-center justify-center mt-0.5">${letters[i]}</span>
+                    <span class="text-sm sm:text-base font-medium leading-relaxed">${txt}</span>
+                </button>
+            `).join('');
+        }
+
+        window.answerQuiz = function(sel) {
+            if (qLocked) return;
+            qLocked = true;
+            const item = qPool[qIdx];
+            const ok = sel === item.ans;
+
+            document.querySelectorAll('.q-opt-btn').forEach((btn, i) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-emerald-400');
+                if (i === item.ans) btn.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/40');
+                else if (i === sel && !ok) btn.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/40');
+                else btn.classList.add('opacity-55');
+            });
+
+            const exp = document.getElementById('q-exp');
+            const title = document.getElementById('q-exp-title');
+            exp.className = `p-4 rounded-2xl border text-sm leading-relaxed ${
+                ok ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800'
+                   : 'bg-rose-50 border-rose-200 dark:bg-rose-950/30 dark:border-rose-800'
+            }`;
+            if (ok) {
+                qScore++;
+                document.getElementById('q-score').textContent = qScore;
+                title.textContent = '✅ 答對了！你超有 AI 素養！';
+                title.className = 'font-black text-base mb-1 text-emerald-700 dark:text-emerald-400';
+            } else {
+                title.textContent = '❌ 差一點！來看看關鍵觀念';
+                title.className = 'font-black text-base mb-1 text-rose-700 dark:text-rose-400';
+            }
+            document.getElementById('q-exp-body').textContent = item.exp;
+
+            const nextBtn = document.getElementById('q-next');
+            nextBtn.textContent = qIdx === qPool.length - 1 ? '查看結算稱號 →' : '下一題 →';
+            nextBtn.classList.remove('hidden');
+        };
+
+        window.nextQuiz = function() {
+            if (qIdx < qPool.length - 1) {
+                qIdx++;
+                renderQuizQ();
+            } else {
+                document.getElementById('quiz-play').classList.add('hidden');
+                document.getElementById('quiz-end').classList.remove('hidden');
+                const pct = Math.round((qScore / qPool.length) * 100);
+                document.getElementById('q-end-score').textContent = `${qScore} / ${qPool.length} 題 (${pct}%)`;
+                if (pct >= 90) {
+                    document.getElementById('q-end-emoji').textContent = '🦸';
+                    document.getElementById('q-end-title').textContent = '恭喜獲得「AI 超人」稱號！';
+                    document.getElementById('q-end-msg').textContent = '你已經完全掌握提問、查證、反詐與倫理，是 AI 時代最強主人！';
+                } else if (pct >= 70) {
+                    document.getElementById('q-end-emoji').textContent = '🕵️';
+                    document.getElementById('q-end-title').textContent = '厲害的「AI 真相偵探」！';
+                    document.getElementById('q-end-msg').textContent = '觀念很棒！再把答錯的單元複習一下就能衝滿分囉！';
+                } else {
+                    document.getElementById('q-end-emoji').textContent = '🌱';
+                    document.getElementById('q-end-title').textContent = '潛力十足的「AI 探索新手」！';
+                    document.getElementById('q-end-msg').textContent = '建議回到「20 個分類單元」逛一圈，再來挑戰一定大進步！';
+                }
+            }
+        };
+
+        /* =========================================================================
+           9. 初始化啟動
+           ========================================================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            applyTheme();
+            updateProgressUI();
+            switchMainTab('lessons');
+            renderCategoryBar();
+            renderLessons();
+            updateRtbf();
+            renderTrafficList();
+            initHexTool();
+        });
+    </script>
+</body>
+</html>
