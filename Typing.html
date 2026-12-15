@@ -73,13 +73,29 @@
         }
         .char-incorrect {
             color: #F43F5E;
-            background-color: rgba(244, 63, 94, 0.2);
-            border-radius: 2px;
+            background-color: rgba(244, 63, 94, 0.22);
+            border-radius: 3px;
             text-decoration: underline;
         }
         .char-current {
-            border-bottom: 2px solid #38BDF8;
+            background-color: rgba(56, 189, 248, 0.25);
+            border-bottom: 3px solid #38BDF8;
+            border-radius: 2px;
             animation: blink 1s infinite;
+        }
+        /* 空白字元視覺提示樣式 */
+        .char-space {
+            display: inline-block;
+            min-width: 0.55em;
+            text-align: center;
+            color: rgba(148, 163, 184, 0.55);
+        }
+        .char-space.char-correct {
+            color: rgba(16, 185, 129, 0.65);
+        }
+        .char-space.char-incorrect {
+            color: #F43F5E;
+            background-color: rgba(244, 63, 94, 0.35);
         }
         @keyframes blink {
             0%, 100% { border-color: #38BDF8; }
@@ -90,20 +106,30 @@
 <body class="bg-slate-50 text-slate-800 dark:bg-cyber-dark dark:text-slate-100 font-sans antialiased bg-grid-pattern min-h-screen transition-colors duration-300 selection:bg-sky-500 selection:text-white">
 
     <!-- 頂部導覽列 -->
-    <header class="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-cyber-dark/85 border-b border-slate-200 dark:border-cyber-border">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <!-- Logo 區 -->
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/25">
-                    <i class="fa-solid fa-keyboard text-lg"></i>
-                </div>
-                <div>
-                    <span class="font-extrabold text-lg sm:text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-sky-500 to-indigo-500 dark:from-sky-400 dark:to-indigo-400">
-                        KeyMaster
-                    </span>
-                    <span class="hidden sm:inline-block text-xs font-mono ml-2 px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700">
-                        打字練習導覽中心
-                    </span>
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-white/85 dark:bg-cyber-dark/90 border-b border-slate-200 dark:border-cyber-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- 左上角：回首頁按鈕 + Logo 區 -->
+            <div class="flex items-center space-x-2.5 sm:space-x-4">
+                <a href="index.html" title="返回首頁 (index.html)"
+                   class="keycap-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-sky-500/10 dark:bg-slate-800/95 dark:hover:bg-sky-500/20 text-slate-700 hover:text-sky-600 dark:text-slate-200 dark:hover:text-sky-400 border border-slate-300/80 dark:border-slate-700 text-xs sm:text-sm font-bold shadow-sm transition-all shrink-0">
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                    <span>回首頁</span>
+                </a>
+
+                <div class="h-6 w-px bg-slate-300 dark:bg-slate-700 hidden sm:block"></div>
+
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/25 shrink-0">
+                        <i class="fa-solid fa-keyboard text-base sm:text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-base sm:text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-sky-500 to-indigo-500 dark:from-sky-400 dark:to-indigo-400">
+                            KeyMaster
+                        </span>
+                        <span class="hidden lg:inline-block text-xs font-mono ml-2 px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700">
+                            打字練習導覽中心
+                        </span>
+                    </div>
                 </div>
             </div>
 
@@ -401,8 +427,8 @@
                         </div>
                     </div>
 
-                    <!-- 題目顯示框 -->
-                    <div id="quote-display" class="p-5 sm:p-6 rounded-2xl bg-slate-100/90 dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 font-mono text-lg sm:text-xl leading-relaxed tracking-wide mb-5 select-none min-h-[110px] flex items-center flex-wrap">
+                    <!-- 題目顯示框：使用 whitespace-pre-wrap 確保空白字元完整保留且不折疊 -->
+                    <div id="quote-display" class="p-5 sm:p-6 rounded-2xl bg-slate-100/90 dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 font-mono text-lg sm:text-2xl leading-relaxed tracking-normal mb-5 select-none min-h-[115px] whitespace-pre-wrap break-words">
                         <!-- 題目字元將由 JS 動態渲染 -->
                     </div>
 
@@ -518,46 +544,22 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // ==========================================
-            // 1. 深淺色主題切換邏輯
-            // ==========================================
-            const themeToggleBtn = document.getElementById('theme-toggle');
-            const themeIcon = document.getElementById('theme-icon');
-            const htmlEl = document.documentElement;
-
-            // 初始化圖示狀態
-            function updateThemeIcon() {
-                if (htmlEl.classList.contains('dark')) {
-                    themeIcon.classList.remove('fa-moon');
-                    themeIcon.classList.add('fa-sun');
-                } else {
-                    themeIcon.classList.remove('fa-sun');
-                    themeIcon.classList.add('fa-moon');
-                }
-            }
-            updateThemeIcon();
-
-            themeToggleBtn.addEventListener('click', () => {
-                htmlEl.classList.toggle('dark');
-                updateThemeIcon();
-            });
-
-            // ==========================================
-            // 2. 快速暖身打字小測驗邏輯
+            // 2. 快速暖身打字小測驗邏輯 (修復空格顯示與中文 IME 組字比對)
             // ==========================================
             const quotes = {
                 en: [
-                    "The quick brown fox jumps over the lazy dog near the riverbank.",
-                    "Success is not final, failure is not fatal: it is the courage to continue that counts.",
-                    "Code is like humor. When you have to explain it, it is bad.",
-                    "Practice does not make perfect. Only perfect practice makes perfect.",
-                    "Simplicity is the soul of efficiency in both programming and typing."
+                    "The quick brown fox jumps over the lazy dog.",
+                    "Practice makes perfect when you keep your eyes on the screen.",
+                    "Coding and typing are essential skills for every student.",
+                    "Never look down at your keyboard while learning touch typing.",
+                    "Accuracy is always more important than raw typing speed."
                 ],
                 zh: [
-                    "工欲善其事，必先利其器；練習盲打能大幅提升日常工作效率。",
-                    "保持手腕放鬆與正確指法，準確率永遠比盲目追求手速更重要。",
-                    "千里之行始於足下，每天花十分鐘練習打字，就能看見明顯進步。",
-                    "機械鍵盤清脆的回饋感，讓每一次敲擊都成為指尖上的音樂饗宴。",
-                    "專注看著螢幕上的文字，相信你的肌肉記憶會引導手指找到位置。"
+                    "工欲善其事，必先利其器；練習盲打能大幅提升日常學習與工作效率。",
+                    "保持手腕放鬆與正確指法，輸入準確率永遠比盲目追求手速更重要。",
+                    "千里之行始於足下，每天花十分鐘練習打字，就能看見明顯的進步。",
+                    "雙手食指隨時輕放在基準鍵上，利用肌肉記憶就能輕鬆找到每個按鍵。",
+                    "專注看著螢幕上的題目文字，不要低頭看鍵盤，養成真正的盲打習慣。"
                 ]
             };
 
@@ -566,6 +568,7 @@
             let startTime = null;
             let timerInterval = null;
             let isFinished = false;
+            let isComposing = false; // 追蹤中文輸入法是否正在組字中
             let lastQuoteIndex = -1;
 
             // DOM 元素參照
@@ -592,12 +595,19 @@
                 return list[idx];
             }
 
-            // 渲染題目字元
+            // 渲染題目字元（針對空白鍵加入明顯可見的間隔符號 · ，避免單字連在一起難以辨識）
             function renderQuote() {
                 quoteDisplay.innerHTML = '';
-                currentQuote.split('').forEach((char, index) => {
+                Array.from(currentQuote).forEach((char, index) => {
                     const span = document.createElement('span');
-                    span.innerText = char;
+                    if (char === ' ') {
+                        span.textContent = '·';
+                        span.classList.add('char-space');
+                        span.dataset.char = ' ';
+                    } else {
+                        span.textContent = char;
+                        span.dataset.char = char;
+                    }
                     if (index === 0) {
                         span.classList.add('char-current');
                     }
@@ -610,6 +620,7 @@
                 clearInterval(timerInterval);
                 startTime = null;
                 isFinished = false;
+                isComposing = false;
                 typingInput.value = '';
                 typingInput.disabled = false;
                 statWpm.innerText = '0';
@@ -630,7 +641,7 @@
                 if (mode === 'en') {
                     modeEnBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-sm transition-all";
                     modeZhBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all";
-                    typingInput.placeholder = "點擊此處並開始輸入上方英文句子...";
+                    typingInput.placeholder = "點擊此處並開始輸入上方英文句子（中間 · 代表空白鍵）...";
                 } else {
                     modeZhBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-sm transition-all";
                     modeEnBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all";
@@ -652,7 +663,7 @@
                 const accuracy = totalTyped > 0 ? Math.round((correctChars / totalTyped) * 100) : 100;
                 statAcc.innerText = accuracy + '%';
 
-                // 速度計算：英文以標準 5 字元 = 1 Word 計算 WPM；中文直接計算每分鐘字數 (CPM)
+                // 速度計算：英文以標準 5 字元(含空白) = 1 Word 計算 WPM；中文直接計算每分鐘字數 (CPM)
                 const minutes = elapsedSeconds / 60;
                 if (minutes > 0.01) {
                     const speed = currentMode === 'en' 
@@ -662,39 +673,48 @@
                 }
             }
 
-            // 監聽輸入事件
-            typingInput.addEventListener('input', (e) => {
-                // 若正在使用中文輸入法組字(尚未按下Enter確認選字)，暫不強制結算，但仍允許即時比對已上屏文字
+            // 啟動計時器輔助函式
+            function ensureTimerStarted() {
+                if (!startTime) {
+                    startTime = Date.now();
+                    timerInterval = setInterval(() => {
+                        if (isFinished) return;
+                        const currentChars = Array.from(typingInput.value);
+                        const targetChars = Array.from(currentQuote);
+                        let correctCount = 0;
+                        const compareLen = Math.min(currentChars.length, targetChars.length);
+                        for (let i = 0; i < compareLen; i++) {
+                            if (currentChars[i] === targetChars[i]) correctCount++;
+                        }
+                        updateStats(correctCount, currentChars.length);
+                    }, 100);
+                }
+            }
+
+            // 核心字元比對與畫面更新邏輯
+            function evaluateTyping() {
                 if (isFinished) return;
 
                 const inputVal = typingInput.value;
-
-                // 第一次輸入時啟動計時器
-                if (!startTime && inputVal.length > 0) {
-                    startTime = Date.now();
-                    timerInterval = setInterval(() => {
-                        const currentVal = typingInput.value;
-                        let correctCount = 0;
-                        for (let i = 0; i < currentVal.length; i++) {
-                            if (currentVal[i] === currentQuote[i]) correctCount++;
-                        }
-                        updateStats(correctCount, currentVal.length);
-                    }, 100);
+                if (inputVal.length > 0) {
+                    ensureTimerStarted();
                 }
 
                 const quoteSpans = quoteDisplay.querySelectorAll('span');
-                const inputChars = inputVal.split('');
+                const targetChars = Array.from(currentQuote);
+                const inputChars = Array.from(inputVal);
                 let correctChars = 0;
 
                 quoteSpans.forEach((span, index) => {
                     span.classList.remove('char-correct', 'char-incorrect', 'char-current');
                     const typedChar = inputChars[index];
+                    const expectedChar = targetChars[index];
 
-                    if (typedChar == null) {
+                    if (typedChar === undefined) {
                         if (index === inputChars.length) {
                             span.classList.add('char-current');
                         }
-                    } else if (typedChar === span.innerText) {
+                    } else if (typedChar === expectedChar) {
                         span.classList.add('char-correct');
                         correctChars++;
                     } else {
@@ -704,24 +724,30 @@
 
                 updateStats(correctChars, inputChars.length);
 
-                // 判斷是否完成整句輸入 (字數達到且非輸入法組字中)
-                if (inputChars.length >= currentQuote.length && !e.isComposing) {
+                // 判斷是否完成整句輸入（字數達到目標長度且非中文輸入法組字中）
+                if (inputChars.length >= targetChars.length && !isComposing) {
                     finishTest(correctChars, inputChars.length);
                 }
+            }
+
+            // 監聽中文輸入法組字狀態，避免注音符號拼音過程誤判紅字
+            typingInput.addEventListener('compositionstart', () => {
+                isComposing = true;
+                ensureTimerStarted();
             });
 
-            // 處理中文輸入法組字結束事件，確保最後一個字上屏後立即判定完成
             typingInput.addEventListener('compositionend', () => {
-                if (isFinished) return;
-                const inputChars = typingInput.value.split('');
-                if (inputChars.length >= currentQuote.length) {
-                    let correctChars = 0;
-                    inputChars.forEach((ch, idx) => {
-                        if (ch === currentQuote[idx]) correctChars++;
-                    });
-                    updateStats(correctChars, inputChars.length);
-                    finishTest(correctChars, inputChars.length);
+                isComposing = false;
+                evaluateTyping();
+            });
+
+            // 監聽一般輸入與退格鍵 (Backspace) 事件
+            typingInput.addEventListener('input', (e) => {
+                if (e.isComposing || isComposing) {
+                    ensureTimerStarted();
+                    return;
                 }
+                evaluateTyping();
             });
 
             // 完成測驗結算
