@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KeyMaster 鍵盤大師｜打字練習網站導覽中心</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC 與 JetBrains Mono (等寬字體適合顯示打字數據與程式碼感) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        // 設定 Tailwind 自訂主題色與字體
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            dark: '#0B0F19',
+                            card: '#131A2A',
+                            border: '#1E293B',
+                            accent: '#38BDF8',
+                            purple: '#818CF8',
+                            emerald: '#10B981',
+                            amber: '#F59E0B',
+                            rose: '#F43F5E'
+                        }
+                    },
+                    boxShadow: {
+                        'keycap': '0 4px 0 0 rgba(15, 23, 42, 0.8), 0 6px 12px rgba(0, 0, 0, 0.3)',
+                        'keycap-light': '0 4px 0 0 #CBD5E1, 0 6px 12px rgba(0, 0, 0, 0.08)',
+                        'neon': '0 0 20px rgba(56, 189, 248, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂機械鍵盤按鍵按壓效果與背景網格 */
+        .bg-grid-pattern {
+            background-size: 32px 32px;
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+        }
+        .dark .bg-grid-pattern {
+            background-image: 
+                linear-gradient(to right, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+        }
+
+        /* 鍵帽按鈕微互動 */
+        .keycap-btn {
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .keycap-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 0 rgba(15, 23, 42, 0.8);
+        }
+
+        /* 打字文字高亮樣式 */
+        .char-correct {
+            color: #10B981;
+        }
+        .char-incorrect {
+            color: #F43F5E;
+            background-color: rgba(244, 63, 94, 0.2);
+            border-radius: 2px;
+            text-decoration: underline;
+        }
+        .char-current {
+            border-bottom: 2px solid #38BDF8;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { border-color: #38BDF8; }
+            50% { border-color: transparent; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-cyber-dark dark:text-slate-100 font-sans antialiased bg-grid-pattern min-h-screen transition-colors duration-300 selection:bg-sky-500 selection:text-white">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-cyber-dark/85 border-b border-slate-200 dark:border-cyber-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Logo 區 -->
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/25">
+                    <i class="fa-solid fa-keyboard text-lg"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-lg sm:text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-sky-500 to-indigo-500 dark:from-sky-400 dark:to-indigo-400">
+                        KeyMaster
+                    </span>
+                    <span class="hidden sm:inline-block text-xs font-mono ml-2 px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700">
+                        打字練習導覽中心
+                    </span>
+                </div>
+            </div>
+
+            <!-- 導覽連結與主題切換 -->
+            <div class="flex items-center space-x-2 sm:space-x-6">
+                <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <a href="#platforms" class="hover:text-sky-500 dark:hover:text-sky-400 transition-colors">精選平台</a>
+                    <a href="#warmup" class="hover:text-sky-500 dark:hover:text-sky-400 transition-colors">暖身測驗</a>
+                    <a href="#tips" class="hover:text-sky-500 dark:hover:text-sky-400 transition-colors">指法指南</a>
+                </nav>
+
+                <!-- 深淺色主題切換鈕 -->
+                <button id="theme-toggle" aria-label="切換深淺色主題" class="p-2.5 rounded-xl bg-slate-200/70 dark:bg-slate-800/90 text-slate-700 dark:text-amber-400 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition-all border border-slate-300/60 dark:border-slate-700">
+                    <i id="theme-icon" class="fa-solid fa-sun text-base"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主視覺 Hero 區塊 -->
+    <section class="relative pt-12 pb-10 sm:pt-16 sm:pb-14 overflow-hidden">
+        <!-- 背景裝飾光暈 -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-sky-500/10 dark:bg-sky-500/15 blur-[100px] rounded-full pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:text-sky-400 text-xs sm:text-sm font-medium mb-6">
+                <span class="w-2 h-2 rounded-full bg-sky-500 animate-ping"></span>
+                <span>釋放指尖潛能・從基礎檢定到極速競速</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight mb-5 leading-tight">
+                打造你的<span class="bg-clip-text text-transparent bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500">極速盲打</span>節奏
+            </h1>
+            
+            <p class="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 dark:text-slate-400 mb-8 leading-relaxed">
+                精選三大經典打字練習平台，無論你需要<strong class="text-slate-800 dark:text-slate-200">中英文檢定練習</strong>、<strong class="text-slate-800 dark:text-slate-200">全球即時賽車競速</strong>，或是<strong class="text-slate-800 dark:text-slate-200">街機射擊反應訓練</strong>，都能在此一鍵直達。
+            </p>
+
+            <!-- 機械鍵盤裝飾鍵帽列 -->
+            <div class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-4 select-none">
+                <span class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-xs font-bold text-slate-500 dark:text-slate-400 shadow-keycap-light dark:shadow-keycap">ESC</span>
+                <span class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-xs font-bold text-sky-500 shadow-keycap-light dark:shadow-keycap">W</span>
+                <span class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-xs font-bold text-indigo-400 shadow-keycap-light dark:shadow-keycap">P</span>
+                <span class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-xs font-bold text-emerald-500 shadow-keycap-light dark:shadow-keycap">M</span>
+                <span class="px-8 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-xs font-bold text-slate-500 dark:text-slate-400 shadow-keycap-light dark:shadow-keycap">SPACE</span>
+                <span class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-xs font-bold text-amber-500 shadow-keycap-light dark:shadow-keycap">ENTER ↵</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 網站卡片展示區 -->
+    <section id="platforms" class="py-10 sm:py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold flex items-center gap-3">
+                        <i class="fa-solid fa-compass text-sky-500"></i>
+                        精選打字練習平台
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1">
+                        點擊下方卡片按鈕，將於新分頁開啟對應的練習網站
+                    </p>
+                </div>
+                <span class="mt-3 sm:mt-0 text-xs font-mono text-slate-500 dark:text-slate-400 bg-slate-200/60 dark:bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-300/50 dark:border-slate-700/80">
+                    <i class="fa-solid fa-arrow-up-right-from-square mr-1.5 text-sky-500"></i>支援獨立分頁無阻礙開啟
+                </span>
+            </div>
+
+            <!-- 三欄式網站卡片網格 -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+                
+                <!-- 卡片 1：花蓮縣打字練習網 -->
+                <article class="group relative flex flex-col justify-between rounded-2xl bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border p-6 sm:p-7 shadow-sm hover:shadow-xl dark:hover:shadow-neon hover:-translate-y-1 transition-all duration-300">
+                    <div>
+                        <!-- 頂部圖示與編號 -->
+                        <div class="flex items-start justify-between mb-5">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 text-2xl group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                            </div>
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                                01 / 基礎與檢定
+                            </span>
+                        </div>
+
+                        <!-- 網站標題 -->
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-emerald-500 dark:group-hover:text-emerald-400 transition-colors">
+                            花蓮縣打字練習網
+                        </h3>
+                        <p class="text-xs font-mono text-slate-400 dark:text-slate-500 mb-4 truncate">
+                            contest.hlc.edu.tw/typing/
+                        </p>
+
+                        <!-- 特色標籤 -->
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                                中文輸入
+                            </span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+                                檢定模擬
+                            </span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-500/10 text-slate-600 dark:text-slate-300 border border-slate-500/20">
+                                校園競賽
+                            </span>
+                        </div>
+
+                        <!-- 詳細介紹 -->
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+                            台灣校園與公職檢定最受歡迎的經典練習平台！提供注音、倉頡、無蝦米等中文輸入及英文文章測驗，具備完整鍵位指法教學與成績統計功能。
+                        </p>
+
+                        <!-- 推薦對象 -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 mb-6">
+                            <div class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-user-check text-emerald-500"></i>
+                                推薦練習對象
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 leading-normal">
+                                學生族群、準備中/英文打字檢定者、想系統化學習中文盲打與提升公文輸入效率的使用者。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 開啟按鈕 -->
+                    <a href="https://contest.hlc.edu.tw/typing/" target="_blank" rel="noopener noreferrer" 
+                       class="keycap-btn w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
+                        <span>前往練習 (新分頁開啟)</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </a>
+                </article>
+
+                <!-- 卡片 2：TypeRacer -->
+                <article class="group relative flex flex-col justify-between rounded-2xl bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border p-6 sm:p-7 shadow-sm hover:shadow-xl dark:hover:shadow-neon hover:-translate-y-1 transition-all duration-300">
+                    <div>
+                        <!-- 頂部圖示與編號 -->
+                        <div class="flex items-start justify-between mb-5">
+                            <div class="w-12 h-12 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-500 text-2xl group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-flag-checkered"></i>
+                            </div>
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                                02 / 多人競速
+                            </span>
+                        </div>
+
+                        <!-- 網站標題 -->
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-sky-500 dark:group-hover:text-sky-400 transition-colors">
+                            TypeRacer
+                        </h3>
+                        <p class="text-xs font-mono text-slate-400 dark:text-slate-500 mb-4 truncate">
+                            play.typeracer.com
+                        </p>
+
+                        <!-- 特色標籤 -->
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+                                全球多人連線
+                            </span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                                賽車競速
+                            </span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                                經典語錄
+                            </span>
+                        </div>
+
+                        <!-- 詳細介紹 -->
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+                            風靡全球的即時多人線上打字賽車遊戲！系統會隨機節錄電影台詞、經典小說與名言佳句，你的打字速度將直接轉化為賽車引擎動力，與各國好手同場飆速。
+                        </p>
+
+                        <!-- 推薦對象 -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 mb-6">
+                            <div class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-user-check text-sky-500"></i>
+                                推薦練習對象
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 leading-normal">
+                                具備基礎英文打字能力、喜歡競技刺激感、想訓練長句連貫輸入與標點符號精準度的玩家。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 開啟按鈕 -->
+                    <a href="https://play.typeracer.com/" target="_blank" rel="noopener noreferrer" 
+                       class="keycap-btn w-full py-3.5 px-5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-sky-600/20">
+                        <span>加入賽道 (新分頁開啟)</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </a>
+                </article>
+
+                <!-- 卡片 3：ZType -->
+                <article class="group relative flex flex-col justify-between rounded-2xl bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border p-6 sm:p-7 shadow-sm hover:shadow-xl dark:hover:shadow-neon hover:-translate-y-1 transition-all duration-300">
+                    <div>
+                        <!-- 頂部圖示與編號 -->
+                        <div class="flex items-start justify-between mb-5">
+                            <div class="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-500 text-2xl group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-rocket"></i>
+                            </div>
+                            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                                03 / 街機射擊
+                            </span>
+                        </div>
+
+                        <!-- 網站標題 -->
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-purple-500 dark:group-hover:text-purple-400 transition-colors">
+                            ZType
+                        </h3>
+                        <p class="text-xs font-mono text-slate-400 dark:text-slate-500 mb-4 truncate">
+                            zty.pe
+                        </p>
+
+                        <!-- 特色標籤 -->
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                                太空射擊遊戲
+                            </span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                                反應訓練
+                            </span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                                炫酷音效
+                            </span>
+                        </div>
+
+                        <!-- 詳細介紹 -->
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+                            結合經典太空射擊與英文單字打字的街機風格遊戲！敵機將攜帶單字從宇宙深處襲來，精準敲擊字母即可發射雷射摧毀敵艦，伴隨震撼電音與連擊特效。
+                        </p>
+
+                        <!-- 推薦對象 -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 mb-6">
+                            <div class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-user-check text-purple-500"></i>
+                                推薦練習對象
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 leading-normal">
+                                覺得傳統打字練習太枯燥的人、想訓練瞬間單字拼寫反應速度與抗壓能力的玩家。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 開啟按鈕 -->
+                    <a href="https://zty.pe/" target="_blank" rel="noopener noreferrer" 
+                       class="keycap-btn w-full py-3.5 px-5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-purple-600/20">
+                        <span>啟動戰機 (新分頁開啟)</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </a>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 內建「快速暖身打字小測驗」區塊 -->
+    <section id="warmup" class="py-10 sm:py-16">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="rounded-3xl bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border shadow-xl overflow-hidden">
+                <!-- 測驗區頂部標題與控制列 -->
+                <div class="p-6 sm:p-8 border-b border-slate-200 dark:border-cyber-border bg-slate-50/70 dark:bg-slate-900/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold font-mono">WARM-UP</span>
+                            <h2 class="text-xl sm:text-2xl font-bold">快速暖身打字小測驗</h2>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                            前往外部網站挑戰前，先在這裡活動一下手指關節吧！輸入第一個字元即自動開始計時。
+                        </p>
+                    </div>
+
+                    <!-- 語言模式切換鈕 -->
+                    <div class="flex items-center gap-2 bg-slate-200/80 dark:bg-slate-800 p-1 rounded-xl self-start md:self-auto">
+                        <button id="mode-en" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-sm transition-all">
+                            英文模式 (EN)
+                        </button>
+                        <button id="mode-zh" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
+                            中文模式 (繁中)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 測驗主體內容 -->
+                <div class="p-6 sm:p-8">
+                    <!-- 即時數據儀表板 -->
+                    <div class="grid grid-cols-3 gap-3 sm:gap-6 mb-6">
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-center">
+                            <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">打字速度 (WPM / 字數)</div>
+                            <div id="stat-wpm" class="text-2xl sm:text-4xl font-black font-mono text-sky-500">0</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-center">
+                            <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">輸入準確率</div>
+                            <div id="stat-acc" class="text-2xl sm:text-4xl font-black font-mono text-emerald-500">100%</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-center">
+                            <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">經過時間</div>
+                            <div id="stat-time" class="text-2xl sm:text-4xl font-black font-mono text-indigo-400">0.0s</div>
+                        </div>
+                    </div>
+
+                    <!-- 題目顯示框 -->
+                    <div id="quote-display" class="p-5 sm:p-6 rounded-2xl bg-slate-100/90 dark:bg-[#090D16] border border-slate-200 dark:border-slate-800 font-mono text-lg sm:text-xl leading-relaxed tracking-wide mb-5 select-none min-h-[110px] flex items-center flex-wrap">
+                        <!-- 題目字元將由 JS 動態渲染 -->
+                    </div>
+
+                    <!-- 使用者輸入框 -->
+                    <div class="relative mb-5">
+                        <input type="text" id="typing-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                               placeholder="點擊此處並開始輸入上方文字..."
+                               class="w-full px-5 py-4 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 focus:border-sky-500 dark:focus:border-sky-400 focus:outline-none font-mono text-base sm:text-lg text-slate-800 dark:text-slate-100 shadow-inner transition-colors">
+                    </div>
+
+                    <!-- 測驗完成結果提示條 (預設隱藏) -->
+                    <div id="result-banner" class="hidden mb-5 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center text-lg shrink-0">
+                                <i class="fa-solid fa-trophy"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-emerald-600 dark:text-emerald-400 text-sm sm:text-base">暖身完成！手指已經熱起來了！</h4>
+                                <p id="result-summary" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">你的成績為 0 WPM，準確率 100%。</p>
+                            </div>
+                        </div>
+                        <button id="next-quote-btn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shrink-0 transition-colors">
+                            挑戰下一題 <i class="fa-solid fa-forward ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- 底部控制按鈕 -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-slate-400 dark:text-slate-500">
+                            <i class="fa-solid fa-circle-info mr-1"></i>提示：中文模式請在輸入法組字確認後比對字元
+                        </span>
+                        <button id="reset-test-btn" class="keycap-btn px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm flex items-center gap-2 border border-slate-300 dark:border-slate-700">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>重新開始 / 換一題</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 練習小撇步區塊 -->
+    <section id="tips" class="py-10 sm:py-16 border-t border-slate-200/80 dark:border-cyber-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="text-2xl sm:text-3xl font-bold mb-3">
+                    <i class="fa-solid fa-bolt text-amber-400 mr-2"></i>提升打字速度的黃金法則
+                </h2>
+                <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+                    正確的肌肉記憶比盲目追求手速更重要，掌握以下四個關鍵技巧突破速度瓶頸。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 技巧 1 -->
+                <div class="p-6 rounded-2xl bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border">
+                    <div class="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center font-mono font-bold mb-4">
+                        F / J
+                    </div>
+                    <h3 class="font-bold text-base mb-2">回歸基準鍵位</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                        左右手食指隨時輕放在有凸起橫線的 <strong class="text-slate-800 dark:text-slate-200">F</strong> 與 <strong class="text-slate-800 dark:text-slate-200">J</strong> 鍵上，其餘手指依序放置於 A S D 與 K L ;，每次擊鍵後立即歸位。
+                    </p>
+                </div>
+
+                <!-- 技巧 2 -->
+                <div class="p-6 rounded-2xl bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-lg mb-4">
+                        <i class="fa-solid fa-eye-slash"></i>
+                    </div>
+                    <h3 class="font-bold text-base mb-2">養成盲打習慣</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                        眼睛專注看著螢幕上的文字而非鍵盤。低頭看鍵盤會中斷視覺與手指之間的直接神經反射，是限制突破 60 WPM 的最大主因。
+                    </p>
+                </div>
+
+                <!-- 技巧 3 -->
+                <div class="p-6 rounded-2xl bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-lg mb-4">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <h3 class="font-bold text-base mb-2">準確率優先於速度</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                        按下退格鍵（Backspace）修正錯誤的成本極高。練習時請將準確率維持在 <strong class="text-slate-800 dark:text-slate-200">96% 以上</strong>，穩定節奏後速度自然會水到渠成。
+                    </p>
+                </div>
+
+                <!-- 技巧 4 -->
+                <div class="p-6 rounded-2xl bg-white dark:bg-cyber-card border border-slate-200 dark:border-cyber-border">
+                    <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center text-lg mb-4">
+                        <i class="fa-solid fa-hands"></i>
+                    </div>
+                    <h3 class="font-bold text-base mb-2">手腕懸空放鬆</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                        保持手腕自然平直、避免死壓在桌面邊緣，利用手指關節輕快敲擊。每練習 20 分鐘適度伸展手指，預防肌腱疲勞。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer class="py-8 border-t border-slate-200 dark:border-cyber-border text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-medium mb-1">KeyMaster 打字練習網站導覽中心</p>
+            <p class="text-xs text-slate-400 dark:text-slate-500">
+                整合花蓮縣打字練習網、TypeRacer 與 ZType，助你輕鬆提升鍵盤輸入效率。
+            </p>
+        </div>
+    </footer>
+
+    <!-- 核心互動腳本 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ==========================================
+            // 1. 深淺色主題切換邏輯
+            // ==========================================
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const themeIcon = document.getElementById('theme-icon');
+            const htmlEl = document.documentElement;
+
+            // 初始化圖示狀態
+            function updateThemeIcon() {
+                if (htmlEl.classList.contains('dark')) {
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                } else {
+                    themeIcon.classList.remove('fa-sun');
+                    themeIcon.classList.add('fa-moon');
+                }
+            }
+            updateThemeIcon();
+
+            themeToggleBtn.addEventListener('click', () => {
+                htmlEl.classList.toggle('dark');
+                updateThemeIcon();
+            });
+
+            // ==========================================
+            // 2. 快速暖身打字小測驗邏輯
+            // ==========================================
+            const quotes = {
+                en: [
+                    "The quick brown fox jumps over the lazy dog near the riverbank.",
+                    "Success is not final, failure is not fatal: it is the courage to continue that counts.",
+                    "Code is like humor. When you have to explain it, it is bad.",
+                    "Practice does not make perfect. Only perfect practice makes perfect.",
+                    "Simplicity is the soul of efficiency in both programming and typing."
+                ],
+                zh: [
+                    "工欲善其事，必先利其器；練習盲打能大幅提升日常工作效率。",
+                    "保持手腕放鬆與正確指法，準確率永遠比盲目追求手速更重要。",
+                    "千里之行始於足下，每天花十分鐘練習打字，就能看見明顯進步。",
+                    "機械鍵盤清脆的回饋感，讓每一次敲擊都成為指尖上的音樂饗宴。",
+                    "專注看著螢幕上的文字，相信你的肌肉記憶會引導手指找到位置。"
+                ]
+            };
+
+            let currentMode = 'en'; // 'en' 或 'zh'
+            let currentQuote = '';
+            let startTime = null;
+            let timerInterval = null;
+            let isFinished = false;
+            let lastQuoteIndex = -1;
+
+            // DOM 元素參照
+            const modeEnBtn = document.getElementById('mode-en');
+            const modeZhBtn = document.getElementById('mode-zh');
+            const quoteDisplay = document.getElementById('quote-display');
+            const typingInput = document.getElementById('typing-input');
+            const statWpm = document.getElementById('stat-wpm');
+            const statAcc = document.getElementById('stat-acc');
+            const statTime = document.getElementById('stat-time');
+            const resultBanner = document.getElementById('result-banner');
+            const resultSummary = document.getElementById('result-summary');
+            const resetTestBtn = document.getElementById('reset-test-btn');
+            const nextQuoteBtn = document.getElementById('next-quote-btn');
+
+            // 隨機挑選不重複的題目
+            function getRandomQuote(mode) {
+                const list = quotes[mode];
+                let idx;
+                do {
+                    idx = Math.floor(Math.random() * list.length);
+                } while (idx === lastQuoteIndex && list.length > 1);
+                lastQuoteIndex = idx;
+                return list[idx];
+            }
+
+            // 渲染題目字元
+            function renderQuote() {
+                quoteDisplay.innerHTML = '';
+                currentQuote.split('').forEach((char, index) => {
+                    const span = document.createElement('span');
+                    span.innerText = char;
+                    if (index === 0) {
+                        span.classList.add('char-current');
+                    }
+                    quoteDisplay.appendChild(span);
+                });
+            }
+
+            // 重置測驗狀態
+            function initTest() {
+                clearInterval(timerInterval);
+                startTime = null;
+                isFinished = false;
+                typingInput.value = '';
+                typingInput.disabled = false;
+                statWpm.innerText = '0';
+                statAcc.innerText = '100%';
+                statTime.innerText = '0.0s';
+                resultBanner.classList.add('hidden');
+                
+                currentQuote = getRandomQuote(currentMode);
+                renderQuote();
+            }
+
+            // 切換語言模式樣式與重設
+            function switchMode(mode) {
+                if (currentMode === mode) return;
+                currentMode = mode;
+                lastQuoteIndex = -1;
+
+                if (mode === 'en') {
+                    modeEnBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-sm transition-all";
+                    modeZhBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all";
+                    typingInput.placeholder = "點擊此處並開始輸入上方英文句子...";
+                } else {
+                    modeZhBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-sm transition-all";
+                    modeEnBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all";
+                    typingInput.placeholder = "點擊此處並使用中文輸入法輸入上方句子...";
+                }
+                initTest();
+            }
+
+            modeEnBtn.addEventListener('click', () => switchMode('en'));
+            modeZhBtn.addEventListener('click', () => switchMode('zh'));
+
+            // 計算並更新即時數據
+            function updateStats(correctChars, totalTyped) {
+                if (!startTime) return;
+                const elapsedSeconds = (Date.now() - startTime) / 1000;
+                statTime.innerText = elapsedSeconds.toFixed(1) + 's';
+
+                // 準確率計算
+                const accuracy = totalTyped > 0 ? Math.round((correctChars / totalTyped) * 100) : 100;
+                statAcc.innerText = accuracy + '%';
+
+                // 速度計算：英文以標準 5 字元 = 1 Word 計算 WPM；中文直接計算每分鐘字數 (CPM)
+                const minutes = elapsedSeconds / 60;
+                if (minutes > 0.01) {
+                    const speed = currentMode === 'en' 
+                        ? Math.round((correctChars / 5) / minutes)
+                        : Math.round(correctChars / minutes);
+                    statWpm.innerText = speed;
+                }
+            }
+
+            // 監聽輸入事件
+            typingInput.addEventListener('input', (e) => {
+                // 若正在使用中文輸入法組字(尚未按下Enter確認選字)，暫不強制結算，但仍允許即時比對已上屏文字
+                if (isFinished) return;
+
+                const inputVal = typingInput.value;
+
+                // 第一次輸入時啟動計時器
+                if (!startTime && inputVal.length > 0) {
+                    startTime = Date.now();
+                    timerInterval = setInterval(() => {
+                        const currentVal = typingInput.value;
+                        let correctCount = 0;
+                        for (let i = 0; i < currentVal.length; i++) {
+                            if (currentVal[i] === currentQuote[i]) correctCount++;
+                        }
+                        updateStats(correctCount, currentVal.length);
+                    }, 100);
+                }
+
+                const quoteSpans = quoteDisplay.querySelectorAll('span');
+                const inputChars = inputVal.split('');
+                let correctChars = 0;
+
+                quoteSpans.forEach((span, index) => {
+                    span.classList.remove('char-correct', 'char-incorrect', 'char-current');
+                    const typedChar = inputChars[index];
+
+                    if (typedChar == null) {
+                        if (index === inputChars.length) {
+                            span.classList.add('char-current');
+                        }
+                    } else if (typedChar === span.innerText) {
+                        span.classList.add('char-correct');
+                        correctChars++;
+                    } else {
+                        span.classList.add('char-incorrect');
+                    }
+                });
+
+                updateStats(correctChars, inputChars.length);
+
+                // 判斷是否完成整句輸入 (字數達到且非輸入法組字中)
+                if (inputChars.length >= currentQuote.length && !e.isComposing) {
+                    finishTest(correctChars, inputChars.length);
+                }
+            });
+
+            // 處理中文輸入法組字結束事件，確保最後一個字上屏後立即判定完成
+            typingInput.addEventListener('compositionend', () => {
+                if (isFinished) return;
+                const inputChars = typingInput.value.split('');
+                if (inputChars.length >= currentQuote.length) {
+                    let correctChars = 0;
+                    inputChars.forEach((ch, idx) => {
+                        if (ch === currentQuote[idx]) correctChars++;
+                    });
+                    updateStats(correctChars, inputChars.length);
+                    finishTest(correctChars, inputChars.length);
+                }
+            });
+
+            // 完成測驗結算
+            function finishTest(correctChars, totalTyped) {
+                isFinished = true;
+                clearInterval(timerInterval);
+                typingInput.disabled = true;
+
+                const finalSpeed = statWpm.innerText;
+                const finalAcc = statAcc.innerText;
+                const finalTime = statTime.innerText;
+                const unit = currentMode === 'en' ? 'WPM' : '字/分';
+
+                resultSummary.innerText = `耗時 ${finalTime}，平均速度 ${finalSpeed} ${unit}，準確率 ${finalAcc}。現在可以前往上方網站大顯身手了！`;
+                resultBanner.classList.remove('hidden');
+            }
+
+            // 綁定重置與下一題按鈕
+            resetTestBtn.addEventListener('click', () => {
+                initTest();
+                typingInput.focus();
+            });
+
+            nextQuoteBtn.addEventListener('click', () => {
+                initTest();
+                typingInput.focus();
+            });
+
+            // 頁面載入時初始化第一題
+            initTest();
+        });
+    </script>
+</body>
+</html>
