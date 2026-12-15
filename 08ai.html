@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 資訊科技互動學習樂園｜星際射擊 × 工程師實習</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Font Awesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入 Tone.js 合成遊戲音效 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- 引入 Canvas Confetti 慶祝特效 -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+                        display: ['"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 統一活潑漫畫風底圖與配色系統 */
+        body {
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            background-color: #FFFBEB;
+            background-image: radial-gradient(#FDE047 1.8px, transparent 1.8px);
+            background-size: 24px 24px;
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+        /* 統一立體粗框卡片樣式 */
+        .comic-card {
+            background-color: #FFFFFF;
+            border: 3px solid #1E293B;
+            box-shadow: 6px 6px 0px #1E293B;
+        }
+        .comic-subcard {
+            border: 2.5px solid #1E293B;
+            box-shadow: 4px 4px 0px #1E293B;
+        }
+        /* 統一立體按鈕樣式 */
+        .comic-btn {
+            border: 2.5px solid #1E293B;
+            box-shadow: 4px 4px 0px #1E293B;
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .comic-btn:hover:not(:disabled) {
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px #1E293B;
+        }
+        .comic-btn:active:not(:disabled) {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px #1E293B;
+        }
+        /* 主選單與分頁啟用狀態 */
+        .main-nav-active {
+            background-color: #FACC15 !important;
+            color: #0F172A !important;
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0px #1E293B;
+        }
+        .tab-active {
+            background-color: #38BDF8 !important;
+            color: #0F172A !important;
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0px #1E293B;
+        }
+        /* 單元二：卡片互動與高亮樣式 (統一為亮黃與天藍漫畫風) */
+        .card-transition {
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .highlight-card {
+            border-color: #D97706 !important;
+            background-color: #FEF3C7 !important;
+            transform: translateY(-2px);
+            box-shadow: 4px 4px 0px #D97706 !important;
+        }
+        .highlight-tag {
+            background-color: #FACC15 !important;
+            color: #1E293B !important;
+            border-color: #1E293B !important;
+            font-weight: 900;
+            transform: scale(1.08);
+        }
+        .selected-card {
+            border-color: #0284C7 !important;
+            background-color: #E0F2FE !important;
+            box-shadow: 4px 4px 0px #0284C7 !important;
+        }
+        .drop-zone-active {
+            border-color: #0284C7 !important;
+            background-color: #E0F2FE !important;
+        }
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: crosshair;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-yellow-300 selection:text-slate-900">
+
+    <!-- ==================== 統一頂部主導覽選單 ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-4 border-slate-800 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <!-- 網站統一識別 Logo -->
+            <div class="flex items-center gap-3">
+                <div class="bg-yellow-300 border-2.5 border-slate-800 rounded-2xl w-11 h-11 flex items-center justify-center shadow-[3px_3px_0px_#1E293B] shrink-0">
+                    <i class="fa-solid fa-robot text-2xl text-slate-900"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-black bg-sky-200 border border-slate-800 px-2 py-0.5 rounded-full text-slate-900">資訊科技互動教室</span>
+                        <span class="text-[11px] font-bold text-slate-500 hidden sm:inline">AI 基礎・法規・機器學習實作</span>
+                    </div>
+                    <h1 class="font-display font-black text-xl sm:text-2xl tracking-tight text-slate-900 leading-tight">
+                        AI 探照燈：星際與工程師實習樂園
+                    </h1>
+                </div>
+            </div>
+
+            <!-- 主選單切換按鈕（切換兩大互動模組） -->
+            <nav class="flex items-center gap-2 sm:gap-3" aria-label="主課程選單">
+                <button id="nav-module-1" onclick="switchMainModule(1)"
+                    class="main-nav-active comic-btn bg-slate-100 hover:bg-yellow-200 px-3.5 sm:px-4 py-2 rounded-xl font-black text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-rocket text-base"></i>
+                    <span>單元一：AI 探照燈與星際射擊</span>
+                </button>
+                <button id="nav-module-2" onclick="switchMainModule(2)"
+                    class="comic-btn bg-slate-100 hover:bg-yellow-200 px-3.5 sm:px-4 py-2 rounded-xl font-black text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-mobile-screen-button text-base"></i>
+                    <span>單元二：AI 工程師實習日</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 全域提示訊息容器 (取代 alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =========================================================================
+         模組一：AI 探照燈（四單元知識補給站 + 星際知識射擊大作戰）
+         ========================================================================= -->
+    <div id="module-1-container" class="flex-1 animate-fade-in">
+        <!-- 知識補給站（整合四張課本圖片重點） -->
+        <section id="knowledge-hub" class="max-w-6xl mx-auto px-4 pt-6 pb-8">
+            <div class="comic-card rounded-3xl p-5 sm:p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b-2 border-dashed border-slate-300">
+                    <div>
+                        <span class="bg-purple-200 border border-slate-800 px-3 py-0.5 rounded-full text-xs font-black">任務行前簡報</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">📚 AI 知識補給站（四單元全收錄）</h2>
+                        <p class="text-sm text-slate-600 font-medium">先切換分頁複習重點，等一下才能精準射擊正確的太空隕石喔！</p>
+                    </div>
+                    <!-- 分頁切換按鈕 -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="switchTab('tab1')" id="btn-tab1" class="tab-btn tab-active comic-btn bg-slate-100 px-3 py-2 rounded-xl text-xs sm:text-sm font-black cursor-pointer">
+                            1️⃣ AI 與三大技術
+                        </button>
+                        <button onclick="switchTab('tab2')" id="btn-tab2" class="tab-btn comic-btn bg-slate-100 px-3 py-2 rounded-xl text-xs sm:text-sm font-black cursor-pointer">
+                            2️⃣ 生成式 AI 與規範
+                        </button>
+                        <button onclick="switchTab('tab3')" id="btn-tab3" class="tab-btn comic-btn bg-slate-100 px-3 py-2 rounded-xl text-xs sm:text-sm font-black cursor-pointer">
+                            3️⃣ 歐盟 AI 法案
+                        </button>
+                        <button onclick="switchTab('tab4')" id="btn-tab4" class="tab-btn comic-btn bg-slate-100 px-3 py-2 rounded-xl text-xs sm:text-sm font-black cursor-pointer">
+                            4️⃣ 臺灣 AI 基本法
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 分頁 1：AI 介紹與三大核心技術 -->
+                <div id="tab1" class="tab-content space-y-5">
+                    <div class="bg-amber-50 border-2 border-slate-800 rounded-2xl p-4">
+                        <h3 class="font-black text-lg text-slate-900 mb-1">💡 什麼是人工智慧 (AI)？</h3>
+                        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                            讓系統或電腦設備模擬人類思考模式、邏輯與行為，透過數據分析持續校正、進化。簡單來說，就是讓電腦像人類一樣思考與執行策略！
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-yellow-100 border-2 border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-7 h-7 rounded-full bg-slate-800 text-yellow-300 font-bold flex items-center justify-center text-sm">1</span>
+                                        <h4 class="font-black text-base">類神經網路 (ANN)</h4>
+                                    </div>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-700 mb-3">模仿生物的神經元運作，設計數學模型模擬動物神經網絡的結構與功能（如人臉辨識）。</p>
+                            </div>
+                            <button onclick="toggleVoiceExplain('ann', this)" class="voice-btn comic-btn w-full py-2 px-3 rounded-xl bg-white hover:bg-yellow-300 text-slate-900 font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-volume-high text-amber-600"></i>
+                                <span>🔊 聽白話語音說明</span>
+                            </button>
+                        </div>
+                        <div class="bg-sky-100 border-2 border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-7 h-7 rounded-full bg-slate-800 text-sky-300 font-bold flex items-center justify-center text-sm">2</span>
+                                        <h4 class="font-black text-base">機器學習 (ML)</h4>
+                                    </div>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-700 mb-3">大量認識規則！藉由大量閱讀與儲存資料，透過規則學習建立分辨能力，達到自我進步。</p>
+                            </div>
+                            <button onclick="toggleVoiceExplain('ml', this)" class="voice-btn comic-btn w-full py-2 px-3 rounded-xl bg-white hover:bg-sky-300 text-slate-900 font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-volume-high text-sky-600"></i>
+                                <span>🔊 聽白話語音說明</span>
+                            </button>
+                        </div>
+                        <div class="bg-emerald-100 border-2 border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-7 h-7 rounded-full bg-slate-800 text-emerald-300 font-bold flex items-center justify-center text-sm">3</span>
+                                        <h4 class="font-black text-base">自然語言處理 (NLP)</h4>
+                                    </div>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-700 mb-3">讓機器「理解」人類語言，聽懂人話並與人類合作，用自然的語言回應使用者。</p>
+                            </div>
+                            <button onclick="toggleVoiceExplain('nlp', this)" class="voice-btn comic-btn w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-300 text-slate-900 font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-volume-high text-emerald-600"></i>
+                                <span>🔊 聽白話語音說明</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 分頁 2：生成式 AI、LLM 與年齡規範 -->
+                <div id="tab2" class="tab-content hidden space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-purple-50 border-2 border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                            <div>
+                                <h3 class="font-black text-lg text-purple-900 mb-1.5">✨ 生成式 AI 與大型語言模型 (LLM)</h3>
+                                <p class="text-sm text-slate-700 leading-relaxed">
+                                    透過與電腦互動表達需求，創造出<strong>對話、故事、影像、影片、音樂</strong>等新內容。核心技術為<strong>大型語言模型 (LLM)</strong>，例如 OpenAI 的 <strong>ChatGPT</strong>，可透過不斷對話修正（如設計生日卡片）讓結果更符合需求。
+                                </p>
+                            </div>
+                            <button onclick="toggleVoiceExplain('llm', this)" class="voice-btn comic-btn w-full py-2.5 px-3 rounded-xl bg-white hover:bg-purple-200 text-slate-900 font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-volume-high text-purple-600"></i>
+                                <span>🔊 聽 LLM 白話語音說明</span>
+                            </button>
+                        </div>
+                        <div class="bg-amber-50 border-2 border-slate-800 rounded-2xl p-4 space-y-2">
+                            <h3 class="font-black text-lg text-amber-900">🛡️ 課堂使用年齡與安全規範</h3>
+                            <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+                                <li><strong>聯合國教科文組織 (UNESCO)：</strong>建議課堂使用 AI 最低年齡為 <strong>13 歲</strong>。</li>
+                                <li><strong>臺灣教育部規範：</strong><strong>13 歲以下</strong>需在教師指導下選用教育目的設計的 AI；<strong>13～18 歲</strong>需教師與家長適當監督保護。</li>
+                                <li><strong>重要提醒：</strong>ChatGPT 可能會發生錯誤，請務必查核重要資訊！</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 分頁 3：歐盟《人工智慧法案》 -->
+                <div id="tab3" class="tab-content hidden space-y-4">
+                    <div class="bg-sky-50 border-2 border-slate-800 rounded-2xl p-4">
+                        <h3 class="font-black text-lg text-slate-900">🇪🇺 全球第一部《人工智慧法案》（2024 年 8 月 1 日歐盟生效）</h3>
+                        <p class="text-sm text-slate-700 mt-1">
+                            採用<strong>「基於風險的管理」</strong>方法制訂，規管供應商、開發經銷商與部署人員，將 AI 分為<strong>四個風險等級</strong>：
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="bg-rose-100 border-2 border-slate-800 rounded-2xl p-3.5">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-black text-rose-900 text-sm">1. 不可接受風險</span>
+                                <span class="bg-rose-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">禁止使用</span>
+                            </div>
+                            <p class="text-[11px] text-rose-700 font-bold mb-2">Unacceptable Risk</p>
+                            <ul class="text-xs text-slate-800 space-y-1 list-disc list-inside">
+                                <li>操控人類行為</li>
+                                <li>剝削弱勢群體</li>
+                                <li>政府社會評分系統</li>
+                                <li>公共場所即時遠端生物識別</li>
+                            </ul>
+                        </div>
+                        <div class="bg-orange-100 border-2 border-slate-800 rounded-2xl p-3.5">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-black text-orange-900 text-sm">2. 高風險</span>
+                                <span class="bg-orange-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">需合格評定</span>
+                            </div>
+                            <p class="text-[11px] text-orange-700 font-bold mb-2">High Risk</p>
+                            <ul class="text-xs text-slate-800 space-y-1 list-disc list-inside">
+                                <li>評估健康、保險或福利資格</li>
+                                <li>分析工作申請或候選人</li>
+                                <li>產品安全零組件（如醫療器械）</li>
+                            </ul>
+                        </div>
+                        <div class="bg-yellow-100 border-2 border-slate-800 rounded-2xl p-3.5">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-black text-yellow-900 text-sm">3. 有限風險</span>
+                                <span class="bg-yellow-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">透明度義務</span>
+                            </div>
+                            <p class="text-[11px] text-yellow-700 font-bold mb-2">Limited Risk</p>
+                            <ul class="text-xs text-slate-800 space-y-1 list-disc list-inside">
+                                <li>與消費者互動的系統</li>
+                                <li>生成式 AI（生成的圖像、音訊或影片）</li>
+                            </ul>
+                        </div>
+                        <div class="bg-emerald-100 border-2 border-slate-800 rounded-2xl p-3.5">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-black text-emerald-900 text-sm">4. 最小或無風險</span>
+                                <span class="bg-emerald-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">無義務</span>
+                            </div>
+                            <p class="text-[11px] text-emerald-700 font-bold mb-2">Minimal or No Risk</p>
+                            <ul class="text-xs text-slate-800 space-y-1 list-disc list-inside">
+                                <li>垃圾郵件過濾系統</li>
+                                <li>包含 AI 的遊戲</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 分頁 4：臺灣《人工智慧基本法》草案 -->
+                <div id="tab4" class="tab-content hidden space-y-4">
+                    <div class="bg-emerald-50 border-2 border-slate-800 rounded-2xl p-4">
+                        <h3 class="font-black text-lg text-slate-900">🇹🇼 臺灣《人工智慧基本法》草案（國科會 2024 年 7 月 15 日預告）</h3>
+                        <p class="text-sm text-slate-700 mt-1">
+                            定義 AI 為以機器為基礎、具自主運行能力，經由機器學習與演算法，可實現<strong>預測、內容、建議或決策</strong>等產出的系統。
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-yellow-50 border-2 border-slate-800 rounded-2xl p-4">
+                            <h4 class="font-black text-base text-slate-900 mb-2">🌟 七大基本原則</h4>
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="bg-white border border-slate-800 px-2 py-1 rounded-lg text-xs font-bold">1. 永續發展與福祉</span>
+                                <span class="bg-white border border-slate-800 px-2 py-1 rounded-lg text-xs font-bold">2. 人類自主</span>
+                                <span class="bg-white border border-slate-800 px-2 py-1 rounded-lg text-xs font-bold">3. 隱私保護與資料治理</span>
+                                <span class="bg-white border border-slate-800 px-2 py-1 rounded-lg text-xs font-bold">4. 資安與安全</span>
+                                <span class="bg-white border border-slate-800 px-2 py-1 rounded-lg text-xs font-bold">5. 透明與可解釋</span>
+                                <span class="bg-white border border-slate-800 px-2 py-1 rounded-lg text-xs font-bold">6. 公平與不歧視</span>
+                                <span class="bg-white border border-slate-800 px-2 py-1 rounded-lg text-xs font-bold">7. 確保承擔相應責任</span>
+                            </div>
+                        </div>
+                        <div class="bg-sky-50 border-2 border-slate-800 rounded-2xl p-4">
+                            <h4 class="font-black text-base text-slate-900 mb-2">🎁 政府推動獎勵措施</h4>
+                            <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+                                <li>辦理 AI 產業補助、委託、出資、獎勵、輔導或租稅金融優惠。</li>
+                                <li>推動 AI 國際合作與共同開發研究。</li>
+                                <li>持續推動各級學校、產業、社會及公務機關的 <strong>AI 教育</strong>。</li>
+                            </ul>
+                        </div>
+                        <div class="bg-rose-50 border-2 border-slate-800 rounded-2xl p-4">
+                            <h4 class="font-black text-base text-slate-900 mb-2">🚫 規範之防止違法應用</h4>
+                            <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+                                <li>避免造成<strong>利益衝突、偏差、歧視、廣告不實、資訊誤導或造假</strong>等問題。</li>
+                                <li>由<strong>數位發展部</strong>參考國際標準，推動 <strong>AI 風險分級框架</strong>。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 互動射擊遊戲主戰場 -->
+        <section id="shooter-arena" class="max-w-5xl mx-auto px-4 pb-12">
+            <div class="bg-slate-900 rounded-3xl border-3 border-slate-800 shadow-[6px_6px_0px_#1E293B] p-4 sm:p-6 text-white">
+                <!-- 遊戲頂部標題與控制按鈕 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="bg-yellow-400 text-slate-900 font-black px-3 py-1 rounded-xl text-xs sm:text-sm border border-slate-900">
+                            <i class="fa-solid fa-gamepad mr-1"></i>任務實戰
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-black text-white">🚀 AI 星際知識保衛戰</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleSound()" id="sound-btn" class="bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 px-3 py-1.5 rounded-xl text-xs font-bold text-yellow-300 cursor-pointer">
+                            <i class="fa-solid fa-volume-high mr-1"></i>音效：開
+                        </button>
+                        <button onclick="startGame()" class="comic-btn bg-emerald-400 hover:bg-emerald-300 text-slate-900 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black cursor-pointer">
+                            <i class="fa-solid fa-rotate-right mr-1"></i>重新開始
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 當前任務題目看板 (HUD) -->
+                <div class="bg-slate-800 border-2 border-sky-400 rounded-2xl p-4 mb-4 shadow-inner">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-2 text-xs sm:text-sm font-bold">
+                        <div class="flex items-center gap-4">
+                            <span class="text-yellow-300"><i class="fa-solid fa-star mr-1"></i>分數：<span id="hud-score" class="font-display text-lg">0</span></span>
+                            <span class="text-sky-300"><i class="fa-solid fa-flag mr-1"></i>關卡：<span id="hud-level" class="font-display text-lg">1 / 10</span></span>
+                        </div>
+                        <div id="hud-lives" class="text-rose-400 text-base tracking-widest">
+                            ❤️❤️❤️
+                        </div>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-700 rounded-xl p-3">
+                        <span class="text-xs font-bold text-amber-400 block mb-1">🎯 射擊目標指令：</span>
+                        <p id="hud-question" class="text-base sm:text-lg font-black text-white leading-snug">
+                            點擊下方「啟動飛船出擊」按鈕，瞄準並射擊正確答案的隕石！
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 遊戲畫布容器 -->
+                <div class="relative w-full h-[460px] sm:h-[520px] bg-slate-950 rounded-2xl border-3 border-slate-700 overflow-hidden">
+                    <canvas id="game-canvas"></canvas>
+
+                    <!-- 開始畫面遮罩 -->
+                    <div id="start-overlay" class="absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
+                        <div class="w-20 h-20 bg-yellow-400 rounded-full border-4 border-white flex items-center justify-center mb-4 animate-bounce shadow-lg">
+                            <i class="fa-solid fa-shuttle-space text-4xl text-slate-900 -rotate-45"></i>
+                        </div>
+                        <h3 class="text-2xl sm:text-3xl font-black text-white mb-2">準備好駕駛「AI 探照燈號」了嗎？</h3>
+                        <p class="text-sm sm:text-base text-slate-300 max-w-md mb-6 leading-relaxed">
+                            讀取上方指令，用雷射砲擊碎寫著<strong>「正確答案」</strong>的太空隕石！小心別射錯或讓正確答案溜走囉！
+                        </p>
+                        <div class="bg-slate-800/90 border border-slate-600 rounded-xl p-3 mb-6 text-xs text-slate-300 flex flex-wrap justify-center gap-4">
+                            <span>💻 電腦：移動滑鼠瞄準 ＋ 點擊射擊（或方向鍵＋空白鍵）</span>
+                            <span>📱 手機：手指按住拖曳移動並自動連射</span>
+                        </div>
+                        <button onclick="startGame()" class="comic-btn bg-yellow-400 hover:bg-yellow-300 text-slate-900 px-8 py-3.5 rounded-2xl font-black text-lg cursor-pointer">
+                            <i class="fa-solid fa-play mr-2"></i>啟動飛船出擊！
+                        </button>
+                    </div>
+
+                    <!-- 遊戲結束 / 通關遮罩 -->
+                    <div id="gameover-overlay" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
+                        <div id="end-icon" class="text-6xl mb-3">🏆</div>
+                        <h3 id="end-title" class="text-3xl font-black text-yellow-300 mb-2">任務完成！</h3>
+                        <p id="end-score" class="text-xl font-bold text-white mb-2">最終得分：1000 分</p>
+                        <p id="end-desc" class="text-sm text-slate-300 max-w-md mb-6">你已經成為真正的 AI 法規與科技守護者！</p>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <button onclick="startGame()" class="comic-btn bg-sky-400 hover:bg-sky-300 text-slate-900 px-6 py-3 rounded-2xl font-black text-base cursor-pointer">
+                                <i class="fa-solid fa-rotate-right mr-2"></i>再次挑戰
+                            </button>
+                            <button onclick="switchMainModule(2)" class="comic-btn bg-yellow-400 hover:bg-yellow-300 text-slate-900 px-6 py-3 rounded-2xl font-black text-base cursor-pointer">
+                                前往單元二：AI 工程師實習 →
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 答題解析浮動提示 -->
+                    <div id="toast-feedback" class="hidden absolute top-4 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-2xl border-2 border-slate-900 font-black text-sm shadow-lg z-10 whitespace-nowrap max-w-[90%] truncate">
+                    </div>
+                </div>
+
+                <!-- 畫布外部觸控按鈕（手機/平板輔助） -->
+                <div class="grid grid-cols-3 gap-3 mt-4 sm:hidden">
+                    <button id="btn-left" class="comic-btn bg-slate-800 active:bg-slate-700 text-white py-3 rounded-xl font-black text-lg">
+                        <i class="fa-solid fa-arrow-left"></i> 左移
+                    </button>
+                    <button id="btn-fire" class="comic-btn bg-rose-500 active:bg-rose-600 text-white py-3 rounded-xl font-black text-lg">
+                        <i class="fa-solid fa-fire"></i> 發射
+                    </button>
+                    <button id="btn-right" class="comic-btn bg-slate-800 active:bg-slate-700 text-white py-3 rounded-xl font-black text-lg">
+                        右移 <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- =========================================================================
+         模組二：手機 AI 工程師實習日（統一為相同漫畫立體配色風格）
+         ========================================================================= -->
+    <div id="module-2-container" class="hidden flex-1 animate-fade-in">
+        <!-- 實習進度副導覽列 -->
+        <div class="max-w-6xl mx-auto px-4 pt-5">
+            <div class="bg-white rounded-2xl border-2.5 border-slate-800 shadow-[4px_4px_0px_#1E293B] p-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="bg-sky-200 border border-slate-800 px-2.5 py-0.5 rounded-full text-xs font-black">實習進度條</span>
+                    <span class="text-xs sm:text-sm font-bold text-slate-700">監督式與非監督式學習</span>
+                </div>
+                <nav class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm overflow-x-auto" aria-label="實習進度條">
+                    <div id="step-0" class="step-pill flex items-center gap-1.5 px-3 py-1 rounded-xl font-black whitespace-nowrap bg-yellow-300 border-2 border-slate-800 text-slate-900">
+                        <span>1. 報到</span>
+                    </div>
+                    <span class="text-slate-400 font-black">→</span>
+                    <div id="step-1" class="step-pill flex items-center gap-1.5 px-3 py-1 rounded-xl font-bold whitespace-nowrap bg-slate-100 border border-slate-300 text-slate-500">
+                        <span>2. 任務一：非監督分群</span>
+                    </div>
+                    <span class="text-slate-400 font-black">→</span>
+                    <div id="step-2" class="step-pill flex items-center gap-1.5 px-3 py-1 rounded-xl font-bold whitespace-nowrap bg-slate-100 border border-slate-300 text-slate-500">
+                        <span>3. 任務二：監督防詐</span>
+                    </div>
+                    <span class="text-slate-400 font-black">→</span>
+                    <div id="step-3" class="step-pill flex items-center gap-1.5 px-3 py-1 rounded-xl font-bold whitespace-nowrap bg-slate-100 border border-slate-300 text-slate-500">
+                        <span>4. 實習結業證書</span>
+                    </div>
+                </nav>
+            </div>
+        </div>
+
+        <main class="max-w-6xl w-full mx-auto px-4 py-6 pb-12">
+
+            <!-- ==================== 畫面 0：歡迎頁 ==================== -->
+            <section id="view-welcome" class="animate-fade-in max-w-3xl mx-auto">
+                <div class="comic-card rounded-3xl p-6 sm:p-10 text-center">
+                    <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-sky-200 border-2 border-slate-800 text-slate-900 text-xs sm:text-sm font-black mb-4">
+                        <span>📱 科技公司一日實習</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mb-3 tracking-tight">
+                        手機 AI 工程師實習日
+                    </h2>
+                    <p class="text-slate-600 text-sm sm:text-base mb-8 leading-relaxed max-w-xl mx-auto font-medium">
+                        歡迎加入手機 App 研發團隊！今天你將親自扮演 AI 演算法，挑戰開發兩大核心功能，體驗「非監督式學習」與「監督式學習」的真正差別。
+                    </p>
+
+                    <!-- 兩大任務預覽卡片 -->
+                    <div class="grid sm:grid-cols-2 gap-4 text-left mb-8">
+                        <div class="p-5 rounded-2xl bg-yellow-100 border-2.5 border-slate-800 shadow-[4px_4px_0px_#1E293B] flex flex-col justify-between">
+                            <div>
+                                <div class="w-11 h-11 rounded-xl bg-white border-2 border-slate-800 flex items-center justify-center font-bold text-2xl mb-3">
+                                    🎯
+                                </div>
+                                <h3 class="font-black text-slate-900 text-lg mb-1">任務一：找出你的同溫層</h3>
+                                <p class="text-xs font-black text-amber-800 bg-amber-200/80 inline-block px-2 py-0.5 rounded mb-2">非監督式學習（分群 Clustering）</p>
+                                <p class="text-sm text-slate-700 leading-relaxed mb-4">
+                                    幫影音 App 分析 12 位神秘用戶的按讚紀錄。在<strong>完全沒有分類標籤</strong>的情況下，靠數據重疊度把品味相近的人分組！
+                                </p>
+                            </div>
+                            <button onclick="toggleVoiceExplain('unsupervised', this)" class="voice-btn comic-btn w-full py-2 px-3 rounded-xl bg-white hover:bg-yellow-300 text-slate-900 font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-volume-high text-amber-600"></i>
+                                <span>🔊 聽「非監督式學習」語音說明</span>
+                            </button>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-emerald-100 border-2.5 border-slate-800 shadow-[4px_4px_0px_#1E293B] flex flex-col justify-between">
+                            <div>
+                                <div class="w-11 h-11 rounded-xl bg-white border-2 border-slate-800 flex items-center justify-center font-bold text-2xl mb-3">
+                                    🛡️
+                                </div>
+                                <h3 class="font-black text-slate-900 text-lg mb-1">任務二：詐騙簡訊鑑定師</h3>
+                                <p class="text-xs font-black text-emerald-900 bg-emerald-200/80 inline-block px-2 py-0.5 rounded mb-2">監督式學習（分類 Classification）</p>
+                                <p class="text-sm text-slate-700 leading-relaxed mb-4">
+                                    幫簡訊 App 打造防詐盾牌。觀察<strong>已標記答案的歷史簡訊</strong>，歸納出 3 條判斷規則，並接受隱藏測試題的考驗！
+                                </p>
+                            </div>
+                            <button onclick="toggleVoiceExplain('supervised', this)" class="voice-btn comic-btn w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-300 text-slate-900 font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-volume-high text-emerald-600"></i>
+                                <span>🔊 聽「監督式學習」語音說明</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 學生資料輸入 -->
+                    <div class="max-w-md mx-auto mb-8 text-left bg-slate-50 p-4 rounded-2xl border-2 border-slate-800">
+                        <label for="student-name" class="block text-sm font-black text-slate-800 mb-2">
+                            🪪 實習生名牌（選填，將顯示於結業證書供截圖繳交）
+                        </label>
+                        <input type="text" id="student-name" placeholder="例如：801班 15號 王小明"
+                            class="w-full px-4 py-3 rounded-xl border-2 border-slate-800 focus:bg-yellow-50 outline-none text-slate-900 font-bold bg-white transition">
+                    </div>
+
+                    <button onclick="startInternship()"
+                        class="comic-btn w-full sm:w-auto px-10 py-4 rounded-2xl bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-black text-lg cursor-pointer">
+                        🚀 開始實習任務 →
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== 畫面 1：任務一（非監督式學習） ==================== -->
+            <section id="view-mission1" class="hidden animate-fade-in space-y-6">
+                <!-- 任務說明橫幅 -->
+                <div class="comic-card rounded-3xl p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-3">
+                        <div>
+                            <span class="inline-block px-3 py-0.5 rounded-full bg-yellow-300 border border-slate-800 text-slate-900 text-xs font-black mb-1">
+                                任務一｜非監督式學習（無標籤分群）
+                            </span>
+                            <h2 class="text-2xl font-black text-slate-900">🎯 找出你的同溫層</h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="toggleVoiceExplain('unsupervised', this)" class="voice-btn comic-btn px-3.5 py-1.5 rounded-xl bg-yellow-300 hover:bg-yellow-400 text-slate-900 text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-volume-high"></i>
+                                <span>🔊 聽老師語音解說</span>
+                            </button>
+                            <div id="m1-stage-badge" class="px-4 py-1.5 rounded-xl bg-sky-200 border-2 border-slate-800 text-slate-900 text-xs sm:text-sm font-black">
+                                階段 1 / 3：代碼盲測分群
+                            </div>
+                        </div>
+                    </div>
+                    <p id="m1-instruction" class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                        資料庫裡有 <strong>12 位神秘用戶</strong> 的按讚影片代碼（完全沒有興趣標籤）。請將代碼重疊度高的人放進同一個群組，分成 3 群（建議每群 4 人）。<br>
+                        <span class="text-sky-700 font-black">💡 操作小撇步：</span>
+                        ① <strong>滑鼠移到或點擊任一影片代碼（如 V01）</strong>，畫面上所有看過 V01 的用戶都會同步亮起！
+                        ② 可用<strong>滑鼠拖曳</strong>卡片，或<strong>先點卡片、再點下方群組框</strong>來移動。
+                    </p>
+                </div>
+
+                <!-- 階段 1-1 & 1-2：待分類區 + 三個群組框 -->
+                <div id="m1-workspace" class="space-y-6">
+                    <!-- 待分類區 -->
+                    <div id="pool-section" class="comic-card rounded-3xl p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <h3 class="font-black text-slate-900 flex items-center gap-2">
+                                <span>待分類用戶區</span>
+                                <span id="pool-count" class="px-2.5 py-0.5 rounded-full bg-yellow-200 border border-slate-800 text-slate-900 text-xs font-black">剩餘 12 人</span>
+                            </h3>
+                            <div class="flex items-center gap-2">
+                                <span id="active-code-indicator" class="hidden text-xs font-black px-3 py-1 rounded-full bg-yellow-300 border border-slate-800 text-slate-900">
+                                    正在比對代碼：<span id="active-code-text"></span>
+                                    <button onclick="clearCodeHighlight()" class="ml-1.5 underline hover:text-rose-700 cursor-pointer">取消</button>
+                                </span>
+                                <button onclick="resetMission1Cards()" class="comic-btn text-xs px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">
+                                    全部放回重分
+                                </button>
+                            </div>
+                        </div>
+                        <!-- 12 張卡片容器 -->
+                        <div id="unassigned-pool"
+                            ondragover="handleDragOver(event)" ondrop="handleDrop(event, 'pool')"
+                            onclick="handleZoneClick('pool')"
+                            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 min-h-[120px] p-3 rounded-2xl bg-amber-50/70 border-2 border-dashed border-slate-400 transition">
+                        </div>
+                    </div>
+
+                    <!-- 三個目標群組框 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <!-- 群組 1 -->
+                        <div class="comic-card rounded-3xl p-4 flex flex-col">
+                            <div class="flex items-center justify-between mb-3 pb-2 border-b-2 border-slate-200">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-sky-300 border-2 border-slate-800 text-slate-900 font-black flex items-center justify-center text-sm">1</span>
+                                    <h3 class="font-black text-slate-900">群組 1</h3>
+                                </div>
+                                <span id="count-g1" class="text-xs font-black px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-700">0 / 4 人</span>
+                            </div>
+                            <div id="name-box-g1" class="hidden mb-3">
+                                <label class="block text-xs font-black text-sky-800 mb-1">請替這個同溫層命名：</label>
+                                <input type="text" id="input-name-g1" placeholder="例如：電競遊戲控"
+                                    class="w-full px-3 py-2 text-sm font-bold rounded-xl border-2 border-slate-800 focus:bg-sky-50 outline-none bg-white">
+                            </div>
+                            <div id="zone-g1"
+                                ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'g1')"
+                                onclick="handleZoneClick('g1')"
+                                class="flex-1 min-h-[220px] p-2.5 rounded-2xl bg-sky-50/50 border-2 border-dashed border-slate-400 space-y-2.5 transition cursor-pointer">
+                                <p class="empty-hint text-center text-slate-400 font-bold text-sm py-16 pointer-events-none">將相似的用戶放進這裡</p>
+                            </div>
+                        </div>
+
+                        <!-- 群組 2 -->
+                        <div class="comic-card rounded-3xl p-4 flex flex-col">
+                            <div class="flex items-center justify-between mb-3 pb-2 border-b-2 border-slate-200">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-rose-300 border-2 border-slate-800 text-slate-900 font-black flex items-center justify-center text-sm">2</span>
+                                    <h3 class="font-black text-slate-900">群組 2</h3>
+                                </div>
+                                <span id="count-g2" class="text-xs font-black px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-700">0 / 4 人</span>
+                            </div>
+                            <div id="name-box-g2" class="hidden mb-3">
+                                <label class="block text-xs font-black text-rose-800 mb-1">請替這個同溫層命名：</label>
+                                <input type="text" id="input-name-g2" placeholder="例如：韓團追星族"
+                                    class="w-full px-3 py-2 text-sm font-bold rounded-xl border-2 border-slate-800 focus:bg-rose-50 outline-none bg-white">
+                            </div>
+                            <div id="zone-g2"
+                                ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'g2')"
+                                onclick="handleZoneClick('g2')"
+                                class="flex-1 min-h-[220px] p-2.5 rounded-2xl bg-rose-50/50 border-2 border-dashed border-slate-400 space-y-2.5 transition cursor-pointer">
+                                <p class="empty-hint text-center text-slate-400 font-bold text-sm py-16 pointer-events-none">將相似的用戶放進這裡</p>
+                            </div>
+                        </div>
+
+                        <!-- 群組 3 -->
+                        <div class="comic-card rounded-3xl p-4 flex flex-col">
+                            <div class="flex items-center justify-between mb-3 pb-2 border-b-2 border-slate-200">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-emerald-300 border-2 border-slate-800 text-slate-900 font-black flex items-center justify-center text-sm">3</span>
+                                    <h3 class="font-black text-slate-900">群組 3</h3>
+                                </div>
+                                <span id="count-g3" class="text-xs font-black px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-700">0 / 4 人</span>
+                            </div>
+                            <div id="name-box-g3" class="hidden mb-3">
+                                <label class="block text-xs font-black text-emerald-800 mb-1">請替這個同溫層命名：</label>
+                                <input type="text" id="input-name-g3" placeholder="例如：迷因搞笑派"
+                                    class="w-full px-3 py-2 text-sm font-bold rounded-xl border-2 border-slate-800 focus:bg-emerald-50 outline-none bg-white">
+                            </div>
+                            <div id="zone-g3"
+                                ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'g3')"
+                                onclick="handleZoneClick('g3')"
+                                class="flex-1 min-h-[220px] p-2.5 rounded-2xl bg-emerald-50/50 border-2 border-dashed border-slate-400 space-y-2.5 transition cursor-pointer">
+                                <p class="empty-hint text-center text-slate-400 font-bold text-sm py-16 pointer-events-none">將相似的用戶放進這裡</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 階段 1-1 底部行動按鈕 -->
+                    <div id="m1-reveal-bar" class="flex flex-col sm:flex-row items-center justify-between gap-4 comic-card p-5 rounded-3xl">
+                        <div class="text-sm text-slate-700">
+                            <span id="m1-assign-status" class="font-black text-slate-900">已分配 0 / 12 位用戶</span>（請將 12 位用戶全部分配至下方 3 個群組）
+                        </div>
+                        <button id="btn-reveal-videos" onclick="revealMission1Videos()" disabled
+                            class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-slate-200 border-2 border-slate-400 text-slate-400 font-black text-base transition cursor-not-allowed">
+                            🔓 揭曉影片真實內容！
+                        </button>
+                    </div>
+
+                    <!-- 階段 1-2 揭曉結果與確認命名列 -->
+                    <div id="m1-naming-bar" class="hidden bg-yellow-100 border-3 border-slate-800 shadow-[6px_6px_0px_#1E293B] rounded-3xl p-5 sm:p-6 space-y-4 animate-fade-in">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div>
+                                <h3 class="font-black text-slate-900 text-lg">🎉 影片真實內容已揭曉！</h3>
+                                <p class="text-sm text-slate-800 mt-1">
+                                    你的分群純度為 <strong id="m1-purity-display" class="text-xl text-sky-700 font-black">0%</strong>！
+                                    請觀察各群組的影片內容，在上方三個輸入框幫這 3 個同溫層取個好名字，再進入推播實測。
+                                </p>
+                            </div>
+                            <button onclick="goToMission1Stage3()"
+                                class="comic-btn shrink-0 px-7 py-3.5 rounded-2xl bg-sky-300 hover:bg-sky-400 text-slate-900 font-black transition cursor-pointer">
+                                確認命名，進入推播實測 →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 階段 1-3：新用戶 M 推播實測 -->
+                <div id="m1-stage3" class="hidden animate-fade-in max-w-3xl mx-auto">
+                    <div class="comic-card rounded-3xl p-6 sm:p-8 space-y-6">
+                        <div class="text-center">
+                            <span class="inline-block px-3 py-1 rounded-full bg-sky-200 border border-slate-800 text-slate-900 text-xs font-black mb-2">
+                                階段 3 / 3：演算法推播實測
+                            </span>
+                            <h3 class="text-2xl font-black text-slate-900">新用戶 M 加入平台了！</h3>
+                            <p class="text-slate-600 text-sm mt-1 font-medium">
+                                演算法剛分好 3 個同溫層，現在來了一位新用戶。請根據他的按讚紀錄，決定要將他歸類到哪一個同溫層！
+                            </p>
+                        </div>
+
+                        <!-- 新用戶 M 卡片 -->
+                        <div class="p-5 rounded-2xl bg-amber-50 border-2.5 border-slate-800">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-10 h-10 rounded-full bg-sky-300 border-2 border-slate-800 text-slate-900 font-black flex items-center justify-center">M</div>
+                                <div>
+                                    <h4 class="font-black text-slate-900">神秘新用戶 M</h4>
+                                    <p class="text-xs text-slate-600 font-bold">近期按讚的 3 支影片</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1.5 rounded-xl bg-white border-2 border-slate-800 text-sm font-bold text-slate-800">🎮 《Minecraft 生存實況》</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-white border-2 border-slate-800 text-sm font-bold text-slate-800">🖱️ 《最新電競滑鼠評測》</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-white border-2 border-slate-800 text-sm font-bold text-slate-800">🎤 《偶像幕後花絮中字》</span>
+                            </div>
+                        </div>
+
+                        <!-- 讓學生選擇歸類到自己命名的群組 -->
+                        <div>
+                            <p class="font-black text-slate-800 mb-3 text-sm">請選擇要將「新用戶 M」歸類到你命名的哪一個同溫層：</p>
+                            <div id="m1-userM-options" class="grid sm:grid-cols-3 gap-3">
+                            </div>
+                        </div>
+
+                        <div id="m1-userM-submit-wrap" class="text-center">
+                            <button id="btn-submit-userM" onclick="submitUserMDecision()" disabled
+                                class="px-8 py-3.5 rounded-2xl bg-slate-200 border-2 border-slate-400 text-slate-400 font-black transition cursor-not-allowed">
+                                送出推播決策
+                            </button>
+                        </div>
+
+                        <!-- 即時教學回饋區 -->
+                        <div id="m1-feedback-box" class="hidden p-5 rounded-2xl bg-emerald-100 border-2.5 border-slate-800 space-y-3 animate-fade-in">
+                            <h4 class="font-black text-slate-900 text-lg flex items-center gap-2">
+                                <span>💡 演算法揭密：你剛剛體驗的就是「非監督式學習」！</span>
+                            </h4>
+                            <ul class="text-sm text-slate-800 space-y-2 list-disc list-inside leading-relaxed">
+                                <li><strong>AI 其實看不懂影片內容：</strong>就像你在第一階段只看到 <code class="bg-white px-1.5 py-0.5 rounded border border-slate-800 font-bold">V01、V02</code> 一樣，真正的 AI 根本不知道什麼是「傳說對決」或「韓團」，它只是計算「哪些人按讚的影片代碼高度重疊」，就把他們聚成同一群。</li>
+                                <li><strong>跨界用戶怎麼辦？</strong>新用戶 M 同時喜歡遊戲（2 支）與韓團（1 支）。現實中的人興趣很多元，演算法通常會依「比例較高」的群組來推薦，這也是為什麼你滑手機時，偶爾會被推薦到稍微跨界的影片！</li>
+                            </ul>
+                            <div class="pt-3 text-right">
+                                <button onclick="goToMission2()"
+                                    class="comic-btn px-8 py-3.5 rounded-2xl bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-black transition cursor-pointer">
+                                    任務一完成！前往任務二：詐騙簡訊鑑定師 →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 畫面 2：任務二（監督式學習） ==================== -->
+            <section id="view-mission2" class="hidden animate-fade-in space-y-6">
+                <!-- 任務說明橫幅 -->
+                <div class="comic-card rounded-3xl p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-2">
+                        <div>
+                            <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-300 border border-slate-800 text-slate-900 text-xs font-black mb-1">
+                                任務二｜監督式學習（有標籤分類）
+                            </span>
+                            <h2 class="text-2xl font-black text-slate-900">🛡️ 詐騙簡訊鑑定師</h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="toggleVoiceExplain('supervised', this)" class="voice-btn comic-btn px-3.5 py-1.5 rounded-xl bg-emerald-300 hover:bg-emerald-400 text-slate-900 text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-volume-high"></i>
+                                <span>🔊 聽老師語音解說</span>
+                            </button>
+                            <div id="m2-stage-badge" class="px-4 py-1.5 rounded-xl bg-sky-200 border-2 border-slate-800 text-slate-900 text-xs sm:text-sm font-black">
+                                階段 1 / 2：訓練防詐模型
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                        這次我們有<strong>已經標記好答案</strong>的歷史簡訊（訓練資料集）。請先觀察左側 8 則簡訊的規律，再從右側挑選出 <strong>3 條最強的判斷規則</strong> 來訓練你的防詐 AI！
+                    </p>
+                </div>
+
+                <!-- 階段 2-1：訓練集 + 規則選擇 -->
+                <div id="m2-stage1" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- 左側：8 則已標記訓練簡訊 -->
+                    <div class="lg:col-span-7 comic-card rounded-3xl p-5">
+                        <h3 class="font-black text-slate-900 text-lg mb-1">📚 訓練資料集（8 則已標記歷史簡訊）</h3>
+                        <p class="text-xs text-slate-600 font-bold mb-4">請仔細比較紅色「詐騙簡訊」與綠色「正常簡訊」的特徵差異</p>
+                        <div id="training-sms-list" class="space-y-2.5">
+                        </div>
+                    </div>
+
+                    <!-- 右側：6 選 3 規則 -->
+                    <div class="lg:col-span-5 comic-card rounded-3xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <h3 class="font-black text-slate-900 text-lg">⚙️ 訓練你的防詐 AI 模型</h3>
+                                <span id="rule-count-badge" class="px-3 py-1 rounded-full bg-yellow-300 border border-slate-800 text-slate-900 text-xs font-black">已選 0 / 3 條</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                                請從下方 6 條候選特徵中勾選 <strong>3 條規則</strong>。<br>
+                                <span class="text-rose-600 font-black">⚠️ 模型運作邏輯：只要新簡訊符合你勾選的「任一條」規則，AI 就會立刻攔截並判定為【詐騙簡訊】！</span>
+                            </p>
+
+                            <div id="rule-options-list" class="space-y-2.5 mb-6">
+                            </div>
+                        </div>
+
+                        <button id="btn-deploy-ai" onclick="deployAndTestAI()" disabled
+                            class="w-full py-4 rounded-2xl bg-slate-200 border-2 border-slate-400 text-slate-400 font-black text-base transition cursor-not-allowed">
+                            🚀 部署並測試防詐 AI！
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 階段 2-2：自動批改測試集結果 -->
+                <div id="m2-stage2" class="hidden animate-fade-in space-y-6">
+                    <!-- 成績總覽卡片 -->
+                    <div class="comic-card rounded-3xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div>
+                            <h3 class="text-xl font-black text-slate-900 mb-1">🧪 防詐 AI 實戰測試報告</h3>
+                            <p class="text-sm text-slate-700">你的 AI 嚴格依照你勾選的 3 條規則，自動批改了 5 則從未見過的「隱藏測試簡訊」：</p>
+                            <div id="m2-selected-rules-summary" class="flex flex-wrap gap-2 mt-3"></div>
+                        </div>
+                        <div class="shrink-0 text-center px-6 py-4 rounded-2xl bg-yellow-300 border-2.5 border-slate-800 shadow-[4px_4px_0px_#1E293B]">
+                            <div class="text-xs font-black text-slate-900 mb-1">模型準確率</div>
+                            <div id="m2-accuracy-score" class="text-4xl font-display font-black text-slate-900">0%</div>
+                            <div id="m2-correct-count" class="text-xs font-bold text-slate-800 mt-1">答對 0 / 5 題</div>
+                        </div>
+                    </div>
+
+                    <!-- 測試結果表格 -->
+                    <div class="comic-card rounded-3xl overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-sky-100 border-b-2.5 border-slate-800 text-xs font-black text-slate-900">
+                                        <th class="p-4 w-5/12">隱藏測試簡訊內容</th>
+                                        <th class="p-4">真實標籤</th>
+                                        <th class="p-4">你的 AI 判定</th>
+                                        <th class="p-4">觸發規則</th>
+                                        <th class="p-4 text-center">結果</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="test-results-tbody" class="divide-y-2 divide-slate-200 text-sm">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 誤判深度解析卡片 -->
+                    <div id="m2-insights-box" class="grid md:grid-cols-2 gap-4">
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                        <button onclick="retryMission2Rules()"
+                            class="comic-btn px-6 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-black text-sm transition cursor-pointer">
+                            ↺ 重新調整 3 條規則
+                        </button>
+                        <button onclick="goToCertificate()"
+                            class="comic-btn px-8 py-3.5 rounded-2xl bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-black text-base transition cursor-pointer">
+                            領取實習結業證書 🎓 →
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 畫面 3：實習結業證書 ==================== -->
+            <section id="view-certificate" class="hidden animate-fade-in max-w-4xl mx-auto space-y-6">
+                <div class="comic-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-3 bg-gradient-to-r from-yellow-400 via-sky-400 to-emerald-400 border-b-2 border-slate-800"></div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-dashed border-slate-300 pb-6 mb-6 pt-2">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-yellow-300 border border-slate-800 text-slate-900 text-xs font-black mb-2">
+                                OFFICIAL COMPLETION RECORD
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">🎓 手機 AI 工程師實習結業證書</h2>
+                        </div>
+                        <div class="text-left sm:text-right bg-slate-50 px-4 py-2.5 rounded-2xl border-2 border-slate-800">
+                            <div class="text-xs font-bold text-slate-500">實習生姓名／座號</div>
+                            <div id="cert-student-name" class="text-lg font-black text-slate-900">未填寫姓名</div>
+                            <div id="cert-timestamp" class="text-xs text-slate-500 mt-0.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- 兩大任務成果摘要 -->
+                    <div class="grid md:grid-cols-2 gap-5 mb-8">
+                        <div class="p-5 rounded-2xl bg-yellow-100 border-2.5 border-slate-800">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-black text-slate-900">🎯 任務一：非監督分群</h3>
+                                <span id="cert-m1-purity" class="px-3 py-1 rounded-full bg-white border border-slate-800 text-slate-900 text-xs font-black">純度 0%</span>
+                            </div>
+                            <p class="text-xs text-slate-700 mb-2 font-bold">你自訂的 3 個同溫層名稱：</p>
+                            <div id="cert-m1-names" class="flex flex-wrap gap-2">
+                            </div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-emerald-100 border-2.5 border-slate-800">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-black text-slate-900">🛡️ 任務二：監督防詐</h3>
+                                <span id="cert-m2-acc" class="px-3 py-1 rounded-full bg-white border border-slate-800 text-slate-900 text-xs font-black">準確率 0%</span>
+                            </div>
+                            <p class="text-xs text-slate-700 mb-2 font-bold">你訓練模型選用的 3 條規則：</p>
+                            <ul id="cert-m2-rules" class="text-xs text-slate-800 font-bold space-y-1 list-disc list-inside">
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 核心觀念對照表 -->
+                    <div class="rounded-2xl border-2.5 border-slate-800 overflow-hidden mb-6">
+                        <div class="bg-slate-800 text-yellow-300 px-5 py-3 font-black text-sm">
+                            📌 機器學習核心觀念總整理
+                        </div>
+                        <div class="grid sm:grid-cols-2 divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-slate-800 text-sm">
+                            <div class="p-5 bg-amber-50/60 flex flex-col justify-between gap-3">
+                                <div>
+                                    <h4 class="font-black text-amber-800 text-base mb-2">非監督式學習（Unsupervised）</h4>
+                                    <ul class="space-y-1.5 text-slate-700 text-xs sm:text-sm leading-relaxed">
+                                        <li>• <strong>有沒有標準答案？</strong> 沒有標籤（無答案）。</li>
+                                        <li>• <strong>AI 在做什麼？</strong> 自己從資料中找相似性並「分群」。</li>
+                                        <li>• <strong>生活應用：</strong> 影音同溫層推薦、顧客分群行銷。</li>
+                                    </ul>
+                                </div>
+                                <button onclick="toggleVoiceExplain('unsupervised', this)" class="voice-btn comic-btn w-full py-2 px-3 rounded-xl bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                    <span>🔊 再聽一次語音重點</span>
+                                </button>
+                            </div>
+                            <div class="p-5 bg-emerald-50/60 flex flex-col justify-between gap-3">
+                                <div>
+                                    <h4 class="font-black text-emerald-800 text-base mb-2">監督式學習（Supervised）</h4>
+                                    <ul class="space-y-1.5 text-slate-700 text-xs sm:text-sm leading-relaxed">
+                                        <li>• <strong>有沒有標準答案？</strong> 有明確標籤（如詐騙／正常）。</li>
+                                        <li>• <strong>AI 在做什麼？</strong> 從歷史答案歸納規則，用來「分類預測」。</li>
+                                        <li>• <strong>生活應用：</strong> 詐騙簡訊攔截、垃圾郵件過濾、人臉辨識。</li>
+                                    </ul>
+                                </div>
+                                <button onclick="toggleVoiceExplain('supervised', this)" class="voice-btn comic-btn w-full py-2 px-3 rounded-xl bg-emerald-300 hover:bg-emerald-400 text-slate-900 font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                    <span>🔊 再聽一次語音重點</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 截圖提示與按鈕 -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                        <div class="flex items-center gap-2 text-xs sm:text-sm font-black text-slate-900 bg-sky-200 px-4 py-2.5 rounded-2xl border-2 border-slate-800">
+                            <span>📸 請截圖此畫面繳交給老師，作為本次實習紀錄！</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="restartAll()"
+                                class="comic-btn px-5 py-2.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-black text-sm transition cursor-pointer">
+                                ↺ 重新挑戰實習
+                            </button>
+                            <button onclick="switchMainModule(1)"
+                                class="comic-btn px-5 py-2.5 rounded-2xl bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-black text-sm transition cursor-pointer">
+                                🚀 玩星際射擊遊戲
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        /* =====================================================================
+           -1. 國中生白話語音小老師系統 (Web Speech API)
+           ===================================================================== */
+        const VOICE_SCRIPTS = {
+            ann: "同學你好！什麼是類神經網路呢？你可以想像我們的大腦裡有千千萬萬個神經細胞，看到同學的臉時，眼睛會把特徵傳給大腦，大腦一瞬間就能認出他是誰。類神經網路，就是工程師模仿人類大腦神經元的運作方式，在電腦裡做出一層又一層的計算網路，讓電腦也能像人腦一樣認出人臉、聽出聲音喔！",
+            ml: "機器學習其實超好懂！就像你準備段考時，瘋狂刷題庫、看考古題一樣。我們不用一行一行寫死規則，而是給電腦看幾萬張貓咪和狗狗的照片，讓它自己從大量資料裡抓出規律、建立分辨能力，越練越聰明，這就是機器學習！",
+            nlp: "自然語言處理，簡稱 NLP，說白了就是教電腦『聽懂人話』！人類講話有很多諧音梗、倒裝句或語氣變化，電腦原本只看得懂 0 和 1。有了自然語言處理，像是手機裡的語音助理、翻譯軟體，就能聽懂你在說什麼，還能用自然流暢的中文跟你聊天！",
+            llm: "大型語言模型，簡稱 LLM，你可以把它想像成一個『把全世界的網路文章和書籍都讀完的超級學霸』！像大家常聽到的 ChatGPT 就是用這個技術。它透過跟人類不斷問答互動，學會預測下一個字該接什麼最合理，所以不管是幫你寫生日卡片、編故事還是整理重點，它都能輕鬆搞定！",
+            unsupervised: "歡迎來到工程師實習任務一！什麼是非監督式學習呢？『非監督』的意思，就是沒有老師在旁邊給標準答案！就像你滑抖音或 YouTube 時，演算法其實不知道誰是遊戲迷、誰是追星族，它只看大家的按讚紀錄，自動把『常看同一批影片的人』聚在一起變成同溫層。這種沒有標準答案、靠自己找相似性來分組的方法，就是非監督式學習！",
+            supervised: "歡迎來到工程師實習任務二！什麼是監督式學習呢？『監督』的意思，就是有老師在旁邊提供已經標記好答案的考古題！就像我們先給電腦看很多封已經標註『這是詐騙』或『這是正常』的歷史簡訊，讓電腦從答案裡歸納出判斷規則，以後遇到新簡訊就能自動攔截詐騙，這就是監督式學習！"
+        };
+
+        let currentSpeakingKey = null;
+        let currentSpeakingBtn = null;
+
+        function stopVoiceExplain() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            if (currentSpeakingBtn) {
+                currentSpeakingBtn.innerHTML = currentSpeakingBtn.dataset.originalHtml;
+                currentSpeakingBtn.classList.remove('ring-4', 'ring-amber-400');
+            }
+            currentSpeakingKey = null;
+            currentSpeakingBtn = null;
+        }
+
+        function toggleVoiceExplain(key, btnElement) {
+            if (!('speechSynthesis' in window)) {
+                showToast("抱歉，你的瀏覽器不支援語音朗讀功能喔！", "warn");
+                return;
+            }
+
+            // 如果正在播放同一個，則停止播放
+            if (currentSpeakingKey === key) {
+                stopVoiceExplain();
+                return;
+            }
+
+            // 先停止其他正在播放的語音
+            stopVoiceExplain();
+
+            const script = VOICE_SCRIPTS[key];
+            if (!script) return;
+
+            if (!btnElement.dataset.originalHtml) {
+                btnElement.dataset.originalHtml = btnElement.innerHTML;
+            }
+
+            currentSpeakingKey = key;
+            currentSpeakingBtn = btnElement;
+            btnElement.innerHTML = `<i class="fa-solid fa-stop-circle text-rose-600 animate-pulse"></i><span>⏹ 停止語音播放</span>`;
+            btnElement.classList.add('ring-4', 'ring-amber-400');
+
+            const utterance = new SpeechSynthesisUtterance(script);
+            utterance.lang = 'zh-TW';
+            utterance.rate = 1.05; // 語速自然親切
+            utterance.pitch = 1.08; // 音調稍微活潑一點
+
+            // 優先挑選台灣繁體中文語音
+            const voices = window.speechSynthesis.getVoices();
+            const twVoice = voices.find(v => v.lang.includes('zh-TW')) || voices.find(v => v.lang.includes('zh'));
+            if (twVoice) {
+                utterance.voice = twVoice;
+            }
+
+            utterance.onend = () => {
+                stopVoiceExplain();
+            };
+            utterance.onerror = () => {
+                stopVoiceExplain();
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // 預先載入瀏覽器語音列表
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => {
+                window.speechSynthesis.getVoices();
+            };
+        }
+
+        /* =====================================================================
+           0. 頂部主選單切換邏輯（整合兩大互動單元）
+           ===================================================================== */
+        function switchMainModule(moduleNum) {
+            stopVoiceExplain();
+            const m1 = document.getElementById('module-1-container');
+            const m2 = document.getElementById('module-2-container');
+            const nav1 = document.getElementById('nav-module-1');
+            const nav2 = document.getElementById('nav-module-2');
+
+            if (moduleNum === 1) {
+                m1.classList.remove('hidden');
+                m2.classList.add('hidden');
+                nav1.classList.add('main-nav-active');
+                nav2.classList.remove('main-nav-active');
+                setTimeout(resizeCanvas, 50); // 確保切換回來時 Canvas 尺寸正確
+            } else {
+                m1.classList.add('hidden');
+                m2.classList.remove('hidden');
+                nav1.classList.remove('main-nav-active');
+                nav2.classList.add('main-nav-active');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =====================================================================
+           1. 單元一：知識補給站分頁 & 音效系統
+           ===================================================================== */
+        function switchTab(tabId) {
+            stopVoiceExplain();
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('tab-active'));
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById('btn-' + tabId).classList.add('tab-active');
+        }
+
+        let soundEnabled = true;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-btn');
+            btn.innerHTML = soundEnabled
+                ? '<i class="fa-solid fa-volume-high mr-1"></i>音效：開'
+                : '<i class="fa-solid fa-volume-xmark mr-1"></i>音效：關';
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!synth) return;
+            if (Tone.context.state !== 'running') Tone.start();
+
+            if (type === 'shoot') {
+                synth.triggerAttackRelease("C6", "32n");
+            } else if (type === 'correct') {
+                synth.triggerAttackRelease(["C5", "E5", "G5"], "16n");
+            } else if (type === 'wrong') {
+                synth.triggerAttackRelease(["A2", "Eb2"], "8n");
+            } else if (type === 'win') {
+                synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n");
+            }
+        }
+
+        /* =====================================================================
+           2. 單元一：星際知識射擊大作戰 (10 關題庫 + Canvas 引擎)
+           ===================================================================== */
+        const questionBank = [
+            {
+                q: "【AI 三大技術】哪一項技術模仿生物神經元運作，設計數學模型模擬神經網絡？",
+                options: ["類神經網路 (ANN)", "區塊鏈技術", "3D 列印技術", "藍牙傳輸"],
+                correct: 0,
+                tip: "類神經網路 (ANN) 模仿人類與動物的神經細胞運作！"
+            },
+            {
+                q: "【AI 三大技術】哪一項技術讓電腦「聽懂人話」並用自然的語言與人類合作？",
+                options: ["自然語言處理 (NLP)", "虛擬實境 (VR)", "光學掃描", "雲端硬碟"],
+                correct: 0,
+                tip: "自然語言處理 (NLP) 讓機器能理解並運用人類語言！"
+            },
+            {
+                q: "【生成式 AI】ChatGPT 進行問答互動所使用的核心技術簡稱是什麼？",
+                options: ["大型語言模型 (LLM)", "小型計算器 (SCM)", "全球定位系統 (GPS)", "區域網路 (LAN)"],
+                correct: 0,
+                tip: "大型語言模型 (LLM) 利用大量資料預先訓練，並在互動中學習修正！"
+            },
+            {
+                q: "【AI 使用年齡】聯合國教科文組織建議課堂使用 AI 的最低年齡限制為幾歲？",
+                options: ["13 歲", "6 歲", "20 歲", "25 歲"],
+                correct: 0,
+                tip: "UNESCO 建議 13 歲；臺灣教育部規定 13 歲以下需在教師指導下使用教育工具！"
+            },
+            {
+                q: "【歐盟 AI 法案】下列哪一項屬於「不可接受風險（禁止使用）」的 AI 系統？",
+                options: ["政府社會評分系統", "垃圾郵件過濾系統", "包含 AI 的遊戲", "生成式 AI 聊天"],
+                correct: 0,
+                tip: "操控人類行為、剝削弱勢、政府社會評分系統皆屬於「不可接受風險」，一律禁止！"
+            },
+            {
+                q: "【歐盟 AI 法案】評估健康、人壽保險資格或醫療器械安全零組件，屬於哪種風險？",
+                options: ["高風險 (需合格評定)", "最小或無風險", "不可接受風險", "完全免管理"],
+                correct: 0,
+                tip: "高風險系統（如醫療、招聘、福利資格評估）必須經過嚴格的「合格評定」！"
+            },
+            {
+                q: "【歐盟 AI 法案】「生成式 AI（生成的圖像、音訊或影片）」屬於哪一個風險等級？",
+                options: ["有限風險 (透明度義務)", "不可接受風險", "高風險", "禁止使用等級"],
+                correct: 0,
+                tip: "生成式 AI 與客服機器人屬於「有限風險」，需遵守「透明度義務」（告知使用者這是 AI 生成）！"
+            },
+            {
+                q: "【歐盟 AI 法案】「垃圾郵件過濾系統」與「包含 AI 的遊戲」屬於哪一個等級？",
+                options: ["最小風險或無風險", "高風險", "不可接受風險", "有限風險"],
+                correct: 0,
+                tip: "垃圾郵件過濾與 AI 遊戲風險極低，屬於「最小風險或無風險（無義務）」！"
+            },
+            {
+                q: "【臺灣 AI 基本法】草案中「七大基本原則」包含下列哪一項？",
+                options: ["人類自主與隱私保護", "鼓勵資訊造假", "允許演算法歧視", "無需承擔責任"],
+                correct: 0,
+                tip: "七大原則包含：永續發展與福祉、人類自主、隱私保護、資安、透明可解釋、公平不歧視、承擔責任！"
+            },
+            {
+                q: "【臺灣 AI 基本法】草案規定由哪一個部會參考國際標準推動「AI 風險分級框架」？",
+                options: ["數位發展部", "國防部", "交通部", "外交部"],
+                correct: 0,
+                tip: "由「數位發展部」推動 AI 風險分級框架，並避免利益衝突、偏差、歧視與造假！"
+            }
+        ];
+
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let gameState = 'idle';
+        let score = 0;
+        let lives = 3;
+        let currentLevel = 0;
+        let animationId = null;
+
+        const player = { x: 0, y: 0, width: 54, height: 54, speed: 7, targetX: null };
+        let bullets = [];
+        let meteors = [];
+        let particles = [];
+        let stars = [];
+        let keys = {};
+        let lastShotTime = 0;
+        let isPointerDown = false;
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0) return;
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            player.y = canvas.height - 65;
+            if (player.x === 0 || player.x > canvas.width) {
+                player.x = canvas.width / 2;
+            }
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            for (let i = 0; i < 60; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 2 + 0.5,
+                    speed: Math.random() * 1.5 + 0.3
+                });
+            }
+        }
+
+        function startGame() {
+            initAudio();
+            resizeCanvas();
+            score = 0;
+            lives = 3;
+            currentLevel = 0;
+            bullets = [];
+            particles = [];
+            gameState = 'playing';
+
+            document.getElementById('start-overlay').classList.add('hidden');
+            document.getElementById('gameover-overlay').classList.add('hidden');
+            updateHUD();
+            spawnLevelMeteors();
+
+            if (animationId) cancelAnimationFrame(animationId);
+            gameLoop();
+        }
+
+        function spawnLevelMeteors() {
+            meteors = [];
+            const qObj = questionBank[currentLevel];
+            document.getElementById('hud-question').textContent = qObj.q;
+
+            let indices = [0, 1, 2, 3];
+            for (let i = indices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indices[i], indices[j]] = [indices[j], indices[i]];
+            }
+
+            const cols = 4;
+            const colWidth = canvas.width / cols;
+            const colors = ['#38BDF8', '#FACC15', '#A855F7', '#FB923C'];
+
+            indices.forEach((optIdx, i) => {
+                const text = qObj.options[optIdx];
+                const isCorrect = (optIdx === qObj.correct);
+                meteors.push({
+                    x: colWidth * i + colWidth / 2,
+                    y: -50 - (i % 2) * 45,
+                    radius: Math.min(colWidth * 0.42, 62),
+                    vy: 0.75 + (currentLevel * 0.06),
+                    text: text,
+                    isCorrect: isCorrect,
+                    color: colors[i % colors.length],
+                    wobble: Math.random() * Math.PI * 2
+                });
+            });
+        }
+
+        function fireBullet() {
+            if (gameState !== 'playing') return;
+            const now = Date.now();
+            if (now - lastShotTime < 220) return;
+            lastShotTime = now;
+
+            bullets.push({ x: player.x, y: player.y - 25, vy: -11, radius: 5 });
+            playSound('shoot');
+        }
+
+        function createExplosion(x, y, color) {
+            for (let i = 0; i < 22; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 1.5;
+                particles.push({
+                    x: x, y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1.0,
+                    color: color,
+                    size: Math.random() * 5 + 3
+                });
+            }
+        }
+
+        function showGameToast(msg, isGood) {
+            const toast = document.getElementById('toast-feedback');
+            toast.textContent = msg;
+            toast.className = `absolute top-4 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-2xl border-2 border-slate-900 font-black text-xs sm:text-sm shadow-lg z-10 max-w-[92%] text-center ${
+                isGood ? 'bg-emerald-300 text-slate-900' : 'bg-rose-400 text-white'
+            }`;
+            toast.classList.remove('hidden');
+            setTimeout(() => { toast.classList.add('hidden'); }, 2600);
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-score').textContent = score;
+            document.getElementById('hud-level').textContent = `${Math.min(currentLevel + 1, questionBank.length)} / ${questionBank.length}`;
+            document.getElementById('hud-lives').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+        }
+
+        function endGame(isVictory) {
+            gameState = 'gameover';
+            const overlay = document.getElementById('gameover-overlay');
+            overlay.classList.remove('hidden');
+            document.getElementById('end-score').textContent = `最終得分：${score} 分`;
+
+            if (isVictory) {
+                playSound('win');
+                document.getElementById('end-icon').textContent = '🏆';
+                document.getElementById('end-title').textContent = '全數通關！星際 AI 大師！';
+                document.getElementById('end-desc').textContent = '太強了！你成功擊破所有知識關卡，完全掌握 AI 核心技術與歐盟、臺灣 AI 法規！';
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+                }
+            } else {
+                document.getElementById('end-icon').textContent = '🛸';
+                document.getElementById('end-title').textContent = '飛船能量耗盡！';
+                document.getElementById('end-desc').textContent = '別氣餒！可以滑上去看看「知識補給站」複習一下，再回來挑戰滿分通關！';
+            }
+        }
+
+        function gameLoop() {
+            if (gameState !== 'playing') return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#FFFFFF';
+            stars.forEach(s => {
+                s.y += s.speed;
+                if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; }
+                ctx.globalAlpha = 0.6;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1.0;
+
+            if (keys['ArrowLeft'] || keys['KeyA']) player.x -= player.speed;
+            if (keys['ArrowRight'] || keys['KeyD']) player.x += player.speed;
+            if (keys['Space']) fireBullet();
+            if (isPointerDown) fireBullet();
+
+            if (player.targetX !== null) {
+                player.x += (player.targetX - player.x) * 0.25;
+            }
+            player.x = Math.max(35, Math.min(canvas.width - 35, player.x));
+
+            drawSpaceship(player.x, player.y);
+
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                const b = bullets[i];
+                b.y += b.vy;
+                ctx.fillStyle = '#FACC15';
+                ctx.shadowColor = '#FACC15';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.roundRect(b.x - 3, b.y - 10, 6, 20, 3);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                if (b.y < -20) bullets.splice(i, 1);
+            }
+
+            let levelCleared = false;
+            let missedCorrect = false;
+
+            for (let i = meteors.length - 1; i >= 0; i--) {
+                const m = meteors[i];
+                m.y += m.vy;
+                m.wobble += 0.04;
+                const drawX = m.x + Math.sin(m.wobble) * 6;
+
+                drawMeteor(drawX, m.y, m.radius, m.color, m.text);
+
+                for (let j = bullets.length - 1; j >= 0; j--) {
+                    const b = bullets[j];
+                    const dist = Math.hypot(b.x - drawX, b.y - m.y);
+                    if (dist < m.radius + b.radius) {
+                        bullets.splice(j, 1);
+                        createExplosion(drawX, m.y, m.color);
+
+                        if (m.isCorrect) {
+                            playSound('correct');
+                            score += 100;
+                            showGameToast(`✅ 答對了！${questionBank[currentLevel].tip}`, true);
+                            levelCleared = true;
+                        } else {
+                            playSound('wrong');
+                            lives--;
+                            meteors.splice(i, 1);
+                            showGameToast(`❌ 射錯目標囉！扣除 1 顆愛心`, false);
+                            updateHUD();
+                            if (lives <= 0) { endGame(false); return; }
+                        }
+                        break;
+                    }
+                }
+                if (levelCleared) break;
+
+                if (m.y - m.radius > canvas.height) {
+                    if (m.isCorrect) missedCorrect = true;
+                    meteors.splice(i, 1);
+                }
+            }
+
+            if (levelCleared) {
+                currentLevel++;
+                updateHUD();
+                if (currentLevel >= questionBank.length) { endGame(true); return; }
+                else { spawnLevelMeteors(); }
+            } else if (missedCorrect) {
+                playSound('wrong');
+                lives--;
+                updateHUD();
+                showGameToast(`⚠️ 正確答案溜走了！注意看題目再試一次`, false);
+                if (lives <= 0) { endGame(false); return; }
+                else { spawnLevelMeteors(); }
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.035;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1.0;
+
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        function drawSpaceship(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+            const flameHeight = 14 + Math.random() * 8;
+            ctx.fillStyle = '#FB923C';
+            ctx.beginPath();
+            ctx.moveTo(-10, 22);
+            ctx.lineTo(10, 22);
+            ctx.lineTo(0, 22 + flameHeight);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#38BDF8';
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-28, 18);
+            ctx.lineTo(0, -10);
+            ctx.lineTo(28, 18);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#F8FAFC';
+            ctx.beginPath();
+            ctx.ellipse(0, 4, 15, 26, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#1E293B';
+            ctx.beginPath();
+            ctx.arc(0, -2, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#FACC15';
+            ctx.beginPath();
+            ctx.arc(0, -24, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawMeteor(x, y, radius, color, text) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 12;
+
+            const boxW = Math.max(radius * 2.1, 110);
+            const boxH = 54;
+            ctx.fillStyle = '#1E293B';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3.5;
+
+            ctx.beginPath();
+            ctx.roundRect(-boxW / 2, -boxH / 2, boxW, boxH, 16);
+            ctx.fill();
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            if (text.length > 8) {
+                const mid = Math.ceil(text.length / 2);
+                ctx.fillText(text.slice(0, mid), 0, -9);
+                ctx.fillText(text.slice(mid), 0, 10);
+            } else {
+                ctx.fillText(text, 0, 0);
+            }
+            ctx.restore();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('keydown', e => {
+            keys[e.code] = true;
+            if (e.code === 'Space' && gameState === 'playing') e.preventDefault();
+        });
+        window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+        canvas.addEventListener('mousemove', e => {
+            if (gameState !== 'playing') return;
+            const rect = canvas.getBoundingClientRect();
+            player.targetX = e.clientX - rect.left;
+        });
+        canvas.addEventListener('mousedown', e => {
+            if (gameState !== 'playing') return;
+            isPointerDown = true;
+            const rect = canvas.getBoundingClientRect();
+            player.targetX = e.clientX - rect.left;
+            fireBullet();
+        });
+        window.addEventListener('mouseup', () => { isPointerDown = false; });
+
+        canvas.addEventListener('touchstart', e => {
+            if (gameState !== 'playing') return;
+            isPointerDown = true;
+            const rect = canvas.getBoundingClientRect();
+            player.targetX = e.touches[0].clientX - rect.left;
+            fireBullet();
+        }, { passive: true });
+        canvas.addEventListener('touchmove', e => {
+            if (gameState !== 'playing') return;
+            const rect = canvas.getBoundingClientRect();
+            player.targetX = e.touches[0].clientX - rect.left;
+        }, { passive: true });
+        canvas.addEventListener('touchend', () => { isPointerDown = false; });
+
+        const btnLeft = document.getElementById('btn-left');
+        const btnRight = document.getElementById('btn-right');
+        const btnFire = document.getElementById('btn-fire');
+        btnLeft.addEventListener('touchstart', (e) => { e.preventDefault(); player.targetX = null; keys['ArrowLeft'] = true; });
+        btnLeft.addEventListener('touchend', () => { keys['ArrowLeft'] = false; });
+        btnRight.addEventListener('touchstart', (e) => { e.preventDefault(); player.targetX = null; keys['ArrowRight'] = true; });
+        btnRight.addEventListener('touchend', () => { keys['ArrowRight'] = false; });
+        btnFire.addEventListener('touchstart', (e) => { e.preventDefault(); fireBullet(); });
+
+        /* =====================================================================
+           3. 單元二：手機 AI 工程師實習日（完整邏輯與統一配色）
+           ===================================================================== */
+        const VIDEO_DB = {
+            V01: { title: "《傳說對決》S排殘血反殺", cat: "gaming" },
+            V02: { title: "Minecraft 紅石機關教學", cat: "gaming" },
+            V03: { title: "最新電競耳機開箱", cat: "gaming" },
+            V04: { title: "職業選手操作失誤精華", cat: "gaming" },
+            V05: { title: "超狂電腦主機水冷改裝", cat: "gaming" },
+            V06: { title: "手遊十連抽爆歐實測", cat: "gaming" },
+            V07: { title: "韓團最新回歸 MV 舞蹈解析", cat: "kpop" },
+            V08: { title: "偶像幕後花絮中字", cat: "kpop" },
+            V09: { title: "超洗腦 15 秒手勢舞挑戰", cat: "kpop" },
+            V10: { title: "首爾弘大必逛服飾店", cat: "kpop" },
+            V11: { title: "翻跳熱門女團副歌教學", cat: "kpop" },
+            V12: { title: "演唱會搶票實戰攻略", cat: "kpop" },
+            V13: { title: "貓咪踩到黃瓜嚇飛合集", cat: "meme" },
+            V14: { title: "一分鐘看懂冷笑話", cat: "meme" },
+            V15: { title: "史上最尷尬路人採訪", cat: "meme" },
+            V16: { title: "這配音我笑到停不下來", cat: "meme" },
+            V17: { title: "同學上課偷睡覺的10種下場", cat: "meme" },
+            V18: { title: "阿嬤養的狗前後對比", cat: "meme" }
+        };
+
+        const USERS_DATA = [
+            { id: "A", trueCat: "gaming", videos: ["V01", "V02", "V03", "V14"] },
+            { id: "D", trueCat: "gaming", videos: ["V01", "V02", "V04", "V05"] },
+            { id: "G", trueCat: "gaming", videos: ["V03", "V04", "V06", "V08"] },
+            { id: "J", trueCat: "gaming", videos: ["V01", "V05", "V06", "V02"] },
+            { id: "B", trueCat: "kpop",   videos: ["V07", "V08", "V09", "V10"] },
+            { id: "F", trueCat: "kpop",   videos: ["V07", "V08", "V11", "V12"] },
+            { id: "I", trueCat: "kpop",   videos: ["V09", "V10", "V11", "V13"] },
+            { id: "L", trueCat: "kpop",   videos: ["V07", "V09", "V12", "V11"] },
+            { id: "C", trueCat: "meme",   videos: ["V13", "V14", "V15", "V16"] },
+            { id: "E", trueCat: "meme",   videos: ["V13", "V15", "V17", "V18"] },
+            { id: "H", trueCat: "meme",   videos: ["V14", "V16", "V17", "V02"] },
+            { id: "K", trueCat: "meme",   videos: ["V15", "V16", "V18", "V14"] }
+        ];
+
+        const TRAINING_SMS = [
+            { text: "【遊戲福利】恭喜中獎！免費領取 1000 點遊戲點數，限時 24小時內點擊連結領取：https://gift-free.tw", label: "scam" },
+            { text: "【學校通知】親愛的家長您好，明日段考提早於下午 3:30 放學，請留意接送時間。", label: "normal" },
+            { text: "您好，您的包裹配送異常，請立即補繳費用 30 元，否則將退回：https://post-pay.cc", label: "scam" },
+            { text: "阿明：放學要不要去操場打三對三？我已經帶籃球了！", label: "normal" },
+            { text: "【帳號安全】偵測到您的遊戲帳號異常，請於 24小時內點擊驗證以免永久停權：https://game-safe.xyz", label: "scam" },
+            { text: "【圖書館提醒】您借閱的《哈利波特》將於後天到期，請記得歸還或線上續借。", label: "normal" },
+            { text: "您好，因系統誤設 12 期分期付款，請立即聯繫客服並點擊驗證解除分期：https://cancel-pay.tw", label: "scam" },
+            { text: "媽：桌上有切好的芭樂，寫完功課記得吃，我六點半到家。", label: "normal" }
+        ];
+
+        const CANDIDATE_RULES = [
+            { id: "url", label: "訊息包含「網址連結 (http / https)」", short: "包含網址連結", check: (txt) => /https?:\/\//i.test(txt) },
+            { id: "urgent", label: "出現「限時、立即、24小時內」等催促字眼", short: "催促字眼", check: (txt) => /(限時|立即|24小時內)/.test(txt) },
+            { id: "action", label: "要求「點擊驗證、補繳費用、解除分期」", short: "敏感操作要求", check: (txt) => /(點擊驗證|補繳費用|解除分期)/.test(txt) },
+            { id: "reward", label: "出現「免費領取、中獎、送點數」等好康誘因", short: "好康誘因", check: (txt) => /(免費領取|中獎|送點數)/.test(txt) },
+            { id: "polite", label: "訊息開頭有「您好、通知」等禮貌用語", short: "開頭禮貌用語", check: (txt) => /^(您好|通知|【[^】]*通知】)/.test(txt) },
+            { id: "length", label: "訊息總字數超過 25 個字", short: "字數超過 25 字", check: (txt) => txt.length > 25 }
+        ];
+
+        const TEST_SMS = [
+            { id: 1, text: "【銀行安全】您的帳號出現異常登入，請於24小時內點擊驗證以免凍結：https://bank-check.tw", label: "scam", type: "obvious_scam" },
+            { id: 2, text: "恭喜中獎！免費領取500元遊戲點數，點擊連結領取：https://free-500.cc", label: "scam", type: "obvious_scam" },
+            { id: 3, text: "媽：晚上想吃鍋貼還是水餃？回家前跟我說", label: "normal", type: "obvious_normal" },
+            { id: 4, text: "【超商取貨通知】您的包裹已送達門市，請於7日內憑證件取貨。物流查詢：https://track.shop.tw", label: "normal", type: "trap_fp" },
+            { id: 5, text: "媽我手機壞了，急用三千幫我轉帳到這帳號", label: "scam", type: "trap_fn" }
+        ];
+
+        let state = {
+            studentName: "",
+            userLocations: {},
+            shuffledUserIds: [],
+            selectedCardId: null,
+            pinnedCode: null,
+            hoveredCode: null,
+            isRevealed: false,
+            purityScore: 0,
+            groupNames: { g1: "", g2: "", g3: "" },
+            userMChoice: null,
+            selectedRules: [],
+            m2Accuracy: 0,
+            m2CorrectCount: 0
+        };
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const colors = {
+                info: "bg-slate-800 text-white border-slate-900",
+                warn: "bg-amber-300 text-slate-900 border-slate-900",
+                success: "bg-emerald-300 text-slate-900 border-slate-900"
+            };
+            toast.className = `${colors[type] || colors.info} border-2 px-4 py-3 rounded-2xl shadow-[4px_4px_0px_#1E293B] text-sm font-black animate-fade-in`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.3s";
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function setView(stepIndex) {
+            const views = ["view-welcome", "view-mission1", "view-mission2", "view-certificate"];
+            views.forEach((id, idx) => {
+                document.getElementById(id).classList.toggle("hidden", idx !== stepIndex);
+            });
+            for (let i = 0; i < 4; i++) {
+                const pill = document.getElementById(`step-${i}`);
+                if (i === stepIndex) {
+                    pill.className = "step-pill flex items-center gap-1.5 px-3 py-1 rounded-xl font-black whitespace-nowrap bg-yellow-300 border-2 border-slate-800 text-slate-900";
+                } else if (i < stepIndex) {
+                    pill.className = "step-pill flex items-center gap-1.5 px-3 py-1 rounded-xl font-bold whitespace-nowrap bg-emerald-200 border border-slate-800 text-slate-900";
+                } else {
+                    pill.className = "step-pill flex items-center gap-1.5 px-3 py-1 rounded-xl font-bold whitespace-nowrap bg-slate-100 border border-slate-300 text-slate-500";
+                }
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function startInternship() {
+            playSound('correct');
+            const input = document.getElementById("student-name").value.trim();
+            state.studentName = input || "實習工程師";
+            initMission1();
+            setView(1);
+        }
+
+        function initMission1() {
+            state.shuffledUserIds = shuffleArray(USERS_DATA.map(u => u.id));
+            state.userLocations = {};
+            state.shuffledUserIds.forEach(id => state.userLocations[id] = "pool");
+            state.selectedCardId = null;
+            state.pinnedCode = null;
+            state.hoveredCode = null;
+            state.isRevealed = false;
+            state.userMChoice = null;
+
+            document.getElementById("m1-workspace").classList.remove("hidden");
+            document.getElementById("m1-stage3").classList.add("hidden");
+            document.getElementById("pool-section").classList.remove("hidden");
+            document.getElementById("m1-reveal-bar").classList.remove("hidden");
+            document.getElementById("m1-naming-bar").classList.add("hidden");
+            document.getElementById("m1-stage-badge").textContent = "階段 1 / 3：代碼盲測分群";
+            ["g1", "g2", "g3"].forEach(g => {
+                document.getElementById(`name-box-${g}`).classList.add("hidden");
+                document.getElementById(`input-name-${g}`).value = "";
+            });
+
+            renderMission1Cards();
+        }
+
+        function resetMission1Cards() {
+            if (state.isRevealed) return;
+            state.shuffledUserIds.forEach(id => state.userLocations[id] = "pool");
+            state.selectedCardId = null;
+            renderMission1Cards();
+            showToast("已將所有用戶卡片放回待分類區");
+        }
+
+        function renderMission1Cards() {
+            const zones = {
+                pool: document.getElementById("unassigned-pool"),
+                g1: document.getElementById("zone-g1"),
+                g2: document.getElementById("zone-g2"),
+                g3: document.getElementById("zone-g3")
+            };
+            Object.values(zones).forEach(el => el.innerHTML = "");
+
+            const counts = { pool: 0, g1: 0, g2: 0, g3: 0 };
+            const activeCode = state.hoveredCode || state.pinnedCode;
+
+            state.shuffledUserIds.forEach(uid => {
+                const user = USERS_DATA.find(u => u.id === uid);
+                const loc = state.userLocations[uid];
+                counts[loc]++;
+
+                const card = document.createElement("div");
+                const isHighlighted = activeCode && user.videos.includes(activeCode);
+                const isSelected = state.selectedCardId === uid;
+
+                card.className = `card-transition bg-white rounded-2xl border-2 p-3 select-none ${
+                    state.isRevealed ? "border-slate-800 cursor-default" : "border-slate-800 hover:bg-sky-50 cursor-grab active:cursor-grabbing shadow-[2px_2px_0px_#1E293B]"
+                } ${isHighlighted ? "highlight-card" : ""} ${isSelected ? "selected-card" : ""}`;
+
+                if (!state.isRevealed) {
+                    card.draggable = true;
+                    card.ondragstart = (e) => {
+                        e.dataTransfer.setData("text/plain", uid);
+                        state.selectedCardId = uid;
+                    };
+                    card.onclick = (e) => {
+                        e.stopPropagation();
+                        toggleCardSelection(uid);
+                    };
+                }
+
+                const header = document.createElement("div");
+                header.className = "flex items-center justify-between mb-2";
+                header.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-yellow-300 border border-slate-800 text-slate-900 text-xs font-black flex items-center justify-center">${user.id}</span>
+                        <span class="font-black text-slate-900 text-sm">用戶 ${user.id}</span>
+                    </div>
+                    ${!state.isRevealed && loc !== "pool" ? `<button onclick="moveCardTo('${uid}', 'pool', event)" class="text-xs font-black text-slate-500 hover:text-rose-600 px-1.5 py-0.5 rounded cursor-pointer" title="移回待分類區">✕</button>` : ""}
+                `;
+                card.appendChild(header);
+
+                const tagsWrap = document.createElement("div");
+                tagsWrap.className = state.isRevealed ? "flex flex-col gap-1" : "flex flex-wrap gap-1.5";
+
+                user.videos.forEach(vCode => {
+                    const tag = document.createElement("span");
+                    const tagHighlight = activeCode === vCode;
+
+                    if (!state.isRevealed) {
+                        tag.className = `px-2 py-0.5 rounded-lg text-xs font-mono font-bold bg-slate-100 text-slate-800 border border-slate-400 transition cursor-pointer ${tagHighlight ? "highlight-tag" : ""}`;
+                        tag.textContent = vCode;
+                        tag.title = "點擊或滑鼠移入以比對相同代碼";
+                        tag.onmouseenter = () => setHoveredCode(vCode);
+                        tag.onmouseleave = () => setHoveredCode(null);
+                        tag.onclick = (e) => {
+                            e.stopPropagation();
+                            togglePinnedCode(vCode);
+                        };
+                    } else {
+                        const vInfo = VIDEO_DB[vCode];
+                        const catBadgeColors = {
+                            gaming: "bg-sky-100 text-slate-900 border-slate-800",
+                            kpop: "bg-rose-100 text-slate-900 border-slate-800",
+                            meme: "bg-emerald-100 text-slate-900 border-slate-800"
+                        };
+                        tag.className = `px-2 py-1 rounded-lg text-xs font-bold border leading-snug ${catBadgeColors[vInfo.cat]}`;
+                        tag.innerHTML = `<span class="font-mono font-black mr-1">[${vCode}]</span>${vInfo.title}`;
+                    }
+                    tagsWrap.appendChild(tag);
+                });
+
+                card.appendChild(tagsWrap);
+                zones[loc].appendChild(card);
+            });
+
+            ["g1", "g2", "g3"].forEach(g => {
+                if (counts[g] === 0) {
+                    zones[g].innerHTML = `<p class="empty-hint text-center text-slate-400 font-bold text-sm py-16 pointer-events-none">將相似的用戶放進這裡</p>`;
+                }
+                const badge = document.getElementById(`count-${g}`);
+                badge.textContent = `${counts[g]} / 4 人`;
+                badge.className = counts[g] === 4
+                    ? "text-xs font-black px-2.5 py-1 rounded-full bg-emerald-300 border border-slate-800 text-slate-900"
+                    : "text-xs font-black px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-700";
+            });
+
+            document.getElementById("pool-count").textContent = `剩餘 ${counts.pool} 人`;
+            const assigned = 12 - counts.pool;
+            document.getElementById("m1-assign-status").textContent = `已分配 ${assigned} / 12 位用戶`;
+
+            const indicator = document.getElementById("active-code-indicator");
+            if (state.pinnedCode && !state.isRevealed) {
+                indicator.classList.remove("hidden");
+                document.getElementById("active-code-text").textContent = state.pinnedCode;
+            } else {
+                indicator.classList.add("hidden");
+            }
+
+            const revealBtn = document.getElementById("btn-reveal-videos");
+            if (assigned === 12) {
+                revealBtn.disabled = false;
+                revealBtn.className = "comic-btn w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-black text-base transition cursor-pointer";
+            } else {
+                revealBtn.disabled = true;
+                revealBtn.className = "w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-slate-200 border-2 border-slate-400 text-slate-400 font-black text-base transition cursor-not-allowed";
+            }
+        }
+
+        function setHoveredCode(code) { if (!state.isRevealed) { state.hoveredCode = code; renderMission1Cards(); } }
+        function togglePinnedCode(code) { if (!state.isRevealed) { state.pinnedCode = (state.pinnedCode === code) ? null : code; renderMission1Cards(); } }
+        function clearCodeHighlight() { state.pinnedCode = null; state.hoveredCode = null; renderMission1Cards(); }
+        function toggleCardSelection(uid) { state.selectedCardId = (state.selectedCardId === uid) ? null : uid; renderMission1Cards(); }
+
+        function moveCardTo(uid, targetZone, e) {
+            if (e) e.stopPropagation();
+            if (state.isRevealed) return;
+            state.userLocations[uid] = targetZone;
+            state.selectedCardId = null;
+            renderMission1Cards();
+        }
+
+        function handleZoneClick(targetZone) {
+            if (state.isRevealed || !state.selectedCardId) return;
+            moveCardTo(state.selectedCardId, targetZone);
+        }
+
+        function handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add("drop-zone-active"); }
+        function handleDragLeave(e) { e.currentTarget.classList.remove("drop-zone-active"); }
+        function handleDrop(e, targetZone) {
+            e.preventDefault();
+            e.currentTarget.classList.remove("drop-zone-active");
+            const uid = e.dataTransfer.getData("text/plain");
+            if (uid && !state.isRevealed) moveCardTo(uid, targetZone);
+        }
+
+        function revealMission1Videos() {
+            playSound('correct');
+            state.isRevealed = true;
+            state.pinnedCode = null;
+            state.hoveredCode = null;
+            state.selectedCardId = null;
+
+            let totalMajority = 0;
+            ["g1", "g2", "g3"].forEach(g => {
+                const members = USERS_DATA.filter(u => state.userLocations[u.id] === g);
+                if (members.length === 0) return;
+                const freq = { gaming: 0, kpop: 0, meme: 0 };
+                members.forEach(m => freq[m.trueCat]++);
+                totalMajority += Math.max(freq.gaming, freq.kpop, freq.meme);
+            });
+            state.purityScore = Math.round((totalMajority / 12) * 100);
+
+            document.getElementById("pool-section").classList.add("hidden");
+            document.getElementById("m1-reveal-bar").classList.add("hidden");
+            document.getElementById("m1-naming-bar").classList.remove("hidden");
+            document.getElementById("m1-purity-display").textContent = `${state.purityScore}%`;
+            document.getElementById("m1-stage-badge").textContent = "階段 2 / 3：揭曉內容與命名";
+            document.getElementById("m1-instruction").innerHTML =
+                "所有影片代碼已還原為真實標題！你可以看到同一個群組的用戶興趣高度相似。請在下方三個輸入框，替這 3 個同溫層各取一個貼切的名稱！";
+
+            ["g1", "g2", "g3"].forEach(g => {
+                document.getElementById(`name-box-${g}`).classList.remove("hidden");
+            });
+
+            renderMission1Cards();
+            showToast(`揭曉完成！你的分群純度為 ${state.purityScore}%`, "success");
+        }
+
+        function goToMission1Stage3() {
+            const n1 = document.getElementById("input-name-g1").value.trim();
+            const n2 = document.getElementById("input-name-g2").value.trim();
+            const n3 = document.getElementById("input-name-g3").value.trim();
+
+            if (!n1 || !n2 || !n3) {
+                playSound('wrong');
+                showToast("請先幫 3 個群組都取好名字喔！", "warn");
+                return;
+            }
+
+            playSound('correct');
+            state.groupNames = { g1: n1, g2: n2, g3: n3 };
+            document.getElementById("m1-workspace").classList.add("hidden");
+            document.getElementById("m1-stage3").classList.remove("hidden");
+            document.getElementById("m1-stage-badge").textContent = "階段 3 / 3：新用戶推播實測";
+            document.getElementById("m1-instruction").textContent =
+                "分群完成後，影音 App 就能針對新用戶進行精準推播。請試著判斷跨界新用戶 M 應該歸類到哪一群！";
+
+            const optionsWrap = document.getElementById("m1-userM-options");
+            optionsWrap.innerHTML = "";
+            [
+                { key: "g1", name: n1 },
+                { key: "g2", name: n2 },
+                { key: "g3", name: n3 }
+            ].forEach(item => {
+                const btn = document.createElement("button");
+                btn.id = `opt-userM-${item.key}`;
+                btn.className = "comic-btn p-4 rounded-2xl bg-white hover:bg-sky-50 text-left transition cursor-pointer";
+                btn.innerHTML = `
+                    <div class="text-xs font-black text-slate-500 mb-1">同溫層選項</div>
+                    <div class="font-black text-slate-900 text-base">${item.name}</div>
+                `;
+                btn.onclick = () => selectUserMGroup(item.key);
+                optionsWrap.appendChild(btn);
+            });
+
+            document.getElementById("m1-feedback-box").classList.add("hidden");
+            document.getElementById("m1-userM-submit-wrap").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function selectUserMGroup(key) {
+            state.userMChoice = key;
+            ["g1", "g2", "g3"].forEach(k => {
+                const el = document.getElementById(`opt-userM-${k}`);
+                if (k === key) {
+                    el.className = "comic-btn p-4 rounded-2xl bg-sky-300 text-left transition cursor-pointer";
+                } else {
+                    el.className = "comic-btn p-4 rounded-2xl bg-white hover:bg-sky-50 text-left transition cursor-pointer";
+                }
+            });
+            const submitBtn = document.getElementById("btn-submit-userM");
+            submitBtn.disabled = false;
+            submitBtn.className = "comic-btn px-8 py-3.5 rounded-2xl bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-black transition cursor-pointer";
+        }
+
+        function submitUserMDecision() {
+            if (!state.userMChoice) return;
+            playSound('win');
+            document.getElementById("m1-userM-submit-wrap").classList.add("hidden");
+            document.getElementById("m1-feedback-box").classList.remove("hidden");
+            showToast(`已將新用戶 M 歸類至「${state.groupNames[state.userMChoice]}」！`, "success");
+        }
+
+        function goToMission2() {
+            playSound('correct');
+            initMission2();
+            setView(2);
+        }
+
+        function initMission2() {
+            state.selectedRules = [];
+            document.getElementById("m2-stage1").classList.remove("hidden");
+            document.getElementById("m2-stage2").classList.add("hidden");
+            document.getElementById("m2-stage-badge").textContent = "階段 1 / 2：訓練防詐模型";
+
+            const smsList = document.getElementById("training-sms-list");
+            smsList.innerHTML = "";
+            TRAINING_SMS.forEach(item => {
+                const isScam = item.label === "scam";
+                const div = document.createElement("div");
+                div.className = `p-3.5 rounded-2xl border-2 border-slate-800 text-sm leading-relaxed flex flex-col sm:flex-row sm:items-start gap-2.5 ${
+                    isScam ? "bg-rose-100/80" : "bg-emerald-100/80"
+                }`;
+                div.innerHTML = `
+                    <span class="shrink-0 inline-block px-2.5 py-0.5 rounded-lg border border-slate-800 text-xs font-black ${
+                        isScam ? "bg-rose-500 text-white" : "bg-emerald-500 text-white"
+                    }">${isScam ? "詐騙簡訊" : "正常簡訊"}</span>
+                    <span class="text-slate-900 font-medium break-all">${item.text}</span>
+                `;
+                smsList.appendChild(div);
+            });
+
+            renderRuleOptions();
+        }
+
+        function renderRuleOptions() {
+            const list = document.getElementById("rule-options-list");
+            list.innerHTML = "";
+
+            CANDIDATE_RULES.forEach(rule => {
+                const checked = state.selectedRules.includes(rule.id);
+                const label = document.createElement("label");
+                label.className = `flex items-start gap-3 p-3.5 rounded-2xl border-2 border-slate-800 cursor-pointer transition select-none ${
+                    checked ? "bg-sky-200 shadow-[3px_3px_0px_#1E293B]" : "bg-white hover:bg-slate-50"
+                }`;
+                label.innerHTML = `
+                    <input type="checkbox" class="mt-0.5 w-4 h-4 accent-slate-900 cursor-pointer" ${checked ? "checked" : ""}>
+                    <span class="text-sm font-bold text-slate-900">${rule.label}</span>
+                `;
+                label.querySelector("input").onchange = () => toggleRule(rule.id);
+                list.appendChild(label);
+            });
+
+            const count = state.selectedRules.length;
+            document.getElementById("rule-count-badge").textContent = `已選 ${count} / 3 條`;
+            const btn = document.getElementById("btn-deploy-ai");
+            if (count === 3) {
+                btn.disabled = false;
+                btn.className = "comic-btn w-full py-4 rounded-2xl bg-yellow-300 hover:bg-yellow-400 text-slate-900 font-black text-base transition cursor-pointer";
+            } else {
+                btn.disabled = true;
+                btn.className = "w-full py-4 rounded-2xl bg-slate-200 border-2 border-slate-400 text-slate-400 font-black text-base transition cursor-not-allowed";
+            }
+        }
+
+        function toggleRule(ruleId) {
+            if (state.selectedRules.includes(ruleId)) {
+                state.selectedRules = state.selectedRules.filter(id => id !== ruleId);
+            } else {
+                if (state.selectedRules.length >= 3) {
+                    playSound('wrong');
+                    showToast("最多只能勾選 3 條規則，請先取消一條再選！", "warn");
+                    renderRuleOptions();
+                    return;
+                }
+                state.selectedRules.push(ruleId);
+            }
+            renderRuleOptions();
+        }
+
+        function deployAndTestAI() {
+            if (state.selectedRules.length !== 3) return;
+            playSound('correct');
+
+            const activeRuleObjs = CANDIDATE_RULES.filter(r => state.selectedRules.includes(r.id));
+            const tbody = document.getElementById("test-results-tbody");
+            tbody.innerHTML = "";
+
+            let correct = 0;
+            let hasFalsePositive = false;
+            let hasFalseNegative = false;
+
+            TEST_SMS.forEach(sms => {
+                const triggered = activeRuleObjs.filter(r => r.check(sms.text));
+                const aiPred = triggered.length > 0 ? "scam" : "normal";
+                const isCorrect = (aiPred === sms.label);
+                if (isCorrect) correct++;
+                if (sms.label === "normal" && aiPred === "scam") hasFalsePositive = true;
+                if (sms.label === "scam" && aiPred === "normal") hasFalseNegative = true;
+
+                const tr = document.createElement("tr");
+                tr.className = isCorrect ? "bg-white" : "bg-rose-50";
+                tr.innerHTML = `
+                    <td class="p-4 text-slate-900 font-medium break-all leading-relaxed">${sms.text}</td>
+                    <td class="p-4 whitespace-nowrap">
+                        <span class="px-2.5 py-1 rounded-lg border border-slate-800 text-xs font-black ${
+                            sms.label === "scam" ? "bg-rose-200 text-slate-900" : "bg-emerald-200 text-slate-900"
+                        }">${sms.label === "scam" ? "詐騙簡訊" : "正常簡訊"}</span>
+                    </td>
+                    <td class="p-4 whitespace-nowrap">
+                        <span class="px-2.5 py-1 rounded-lg border border-slate-800 text-xs font-black ${
+                            aiPred === "scam" ? "bg-rose-500 text-white" : "bg-emerald-500 text-white"
+                        }">${aiPred === "scam" ? "攔截（詐騙）" : "放行（正常）"}</span>
+                    </td>
+                    <td class="p-4 text-xs text-slate-700 font-bold">
+                        ${triggered.length > 0 ? triggered.map(r => `<span class="inline-block bg-yellow-200 border border-slate-800 px-2 py-0.5 rounded-lg mr-1 mb-1">${r.short}</span>`).join("") : '<span class="text-slate-400">無觸發</span>'}
+                    </td>
+                    <td class="p-4 text-center whitespace-nowrap font-black">
+                        ${isCorrect ? '<span class="text-emerald-700">✔ 正確</span>' : '<span class="text-rose-600">✘ 誤判</span>'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            state.m2CorrectCount = correct;
+            state.m2Accuracy = Math.round((correct / TEST_SMS.length) * 100);
+
+            document.getElementById("m2-accuracy-score").textContent = `${state.m2Accuracy}%`;
+            document.getElementById("m2-correct-count").textContent = `答對 ${correct} / ${TEST_SMS.length} 題`;
+            document.getElementById("m2-selected-rules-summary").innerHTML = activeRuleObjs
+                .map(r => `<span class="px-3 py-1 rounded-full bg-sky-200 border border-slate-800 text-slate-900 text-xs font-black">✓ ${r.short}</span>`)
+                .join("");
+
+            const insightsBox = document.getElementById("m2-insights-box");
+            insightsBox.innerHTML = "";
+
+            if (hasFalsePositive) {
+                insightsBox.innerHTML += `
+                    <div class="p-5 rounded-2xl bg-yellow-100 border-2.5 border-slate-800">
+                        <h4 class="font-black text-slate-900 mb-1.5">⚠️ 為什麼會「誤殺」正常簡訊？</h4>
+                        <p class="text-sm text-slate-800 leading-relaxed">
+                            例如「超商取貨通知」雖然包含網址，但它是完全正常的簡訊！當規則設得太死板（只要有網址就擋），AI 就會把好人當壞人，這在機器學習中稱為<strong>誤判（False Positive）</strong>。
+                        </p>
+                    </div>
+                `;
+            }
+            if (hasFalseNegative) {
+                insightsBox.innerHTML += `
+                    <div class="p-5 rounded-2xl bg-rose-100 border-2.5 border-slate-800">
+                        <h4 class="font-black text-slate-900 mb-1.5">🚨 為什麼會「漏抓」新型詐騙？</h4>
+                        <p class="text-sm text-slate-800 leading-relaxed">
+                            「媽我手機壞了，急用三千轉帳」這種假冒親友借錢的手法，在原本的訓練資料裡<strong>從未出現過</strong>！這證明監督式學習非常依賴「多元且持續更新的訓練資料」，否則遇到新型詐騙就會漏網。
+                        </p>
+                    </div>
+                `;
+            }
+            if (!hasFalsePositive && !hasFalseNegative) {
+                insightsBox.innerHTML = `
+                    <div class="md:col-span-2 p-5 rounded-2xl bg-emerald-100 border-2.5 border-slate-800">
+                        <h4 class="font-black text-slate-900 mb-1">🎉 太神啦！100% 全部命中！</h4>
+                        <p class="text-sm text-slate-800">你的規則組合完美避開了陷阱。在真實世界中，工程師還需要不斷收集新樣本來維持高準確率喔！</p>
+                    </div>
+                `;
+            }
+
+            document.getElementById("m2-stage1").classList.add("hidden");
+            document.getElementById("m2-stage2").classList.remove("hidden");
+            document.getElementById("m2-stage-badge").textContent = "階段 2 / 2：模型實戰報告";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function retryMission2Rules() {
+            document.getElementById("m2-stage2").classList.add("hidden");
+            document.getElementById("m2-stage1").classList.remove("hidden");
+            document.getElementById("m2-stage-badge").textContent = "階段 1 / 2：訓練防詐模型";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function goToCertificate() {
+            playSound('win');
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            }
+            document.getElementById("cert-student-name").textContent = state.studentName;
+            const now = new Date();
+            document.getElementById("cert-timestamp").textContent =
+                `完成時間：${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+            document.getElementById("cert-m1-purity").textContent = `分群純度 ${state.purityScore}%`;
+            document.getElementById("cert-m1-names").innerHTML = [state.groupNames.g1, state.groupNames.g2, state.groupNames.g3]
+                .map(name => `<span class="px-3 py-1 rounded-xl bg-white border border-slate-800 text-slate-900 text-xs font-black"># ${name}</span>`)
+                .join("");
+
+            document.getElementById("cert-m2-acc").textContent = `準確率 ${state.m2Accuracy}%`;
+            const activeRules = CANDIDATE_RULES.filter(r => state.selectedRules.includes(r.id));
+            document.getElementById("cert-m2-rules").innerHTML = activeRules
+                .map(r => `<li>${r.label}</li>`)
+                .join("");
+
+            setView(3);
+        }
+
+        function restartAll() {
+            document.getElementById("student-name").value = state.studentName === "實習工程師" ? "" : state.studentName;
+            setView(0);
+        }
+
+        // 初始化畫布
+        window.onload = function() {
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
