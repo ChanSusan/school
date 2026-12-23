@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scratch AI 家教指令生成器｜國中資訊科技實戰</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC 與 Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Font Awesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        /* Scratch 積木風格色彩與陰影 */
+        .scratch-event { background-color: #FFBF00; border-bottom: 3px solid #CC9900; color: #fff; }
+        .scratch-control { background-color: #FFAB19; border-bottom: 3px solid #CF8B17; color: #fff; }
+        .scratch-motion { background-color: #4C97FF; border-bottom: 3px solid #3373CC; color: #fff; }
+        .scratch-looks { background-color: #9966FF; border-bottom: 3px solid #774DCB; color: #fff; }
+        .scratch-sensing { background-color: #5CB1D6; border-bottom: 3px solid #2E8EB8; color: #fff; }
+        .scratch-var { background-color: #FF8C1A; border-bottom: 3px solid #DB6E00; color: #fff; }
+        
+        .block-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin: 2px 0;
+        }
+        .tab-active {
+            border-bottom: 3px solid #4C97FF;
+            color: #2563eb;
+            font-weight: 700;
+        }
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+                <a href="index.html" class="bg-white/15 hover:bg-white/25 active:scale-95 text-white px-3 py-2 rounded-xl border border-white/25 transition flex items-center gap-1.5 text-xs sm:text-sm font-bold shadow-sm whitespace-nowrap" title="返回首頁">
+                    <i class="fa-solid fa-house"></i>
+                    <span>回首頁</span>
+                </a>
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/20 p-2.5 rounded-xl backdrop-blur-sm hidden xs:block">
+                        <i class="fa-solid fa-robot text-2xl text-amber-300"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-2xl font-black tracking-wide">Scratch AI 家教指令工程</h1>
+                        <p class="text-xs sm:text-sm text-blue-100">把 AI 變成你的專屬程式家教，學會自己抓出 Bug！</p>
+                    </div>
+                </div>
+            </div>
+            <!-- 學生學習小提醒徽章 -->
+            <div class="flex items-center gap-2 bg-white/15 px-3.5 py-1.5 rounded-xl border border-white/20">
+                <i class="fa-solid fa-stairs text-amber-300"></i>
+                <span class="text-xs sm:text-sm font-semibold text-blue-50">除錯心法：一次解決一個問題，不一步登天！</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 提示訊息框 (取代 alert) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-slate-700">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+            <span id="toast-msg" class="text-sm font-medium">已成功複製到剪貼簿！</span>
+        </div>
+    </div>
+
+    <!-- 主內容區 -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
+        
+        <!-- 分頁切換選單 -->
+        <div class="flex overflow-x-auto bg-white rounded-2xl shadow-sm border border-slate-200 mb-6 p-1.5 gap-1">
+            <button onclick="switchTab('generator')" id="tab-generator" class="tab-active flex-1 py-2.5 px-4 rounded-xl text-sm sm:text-base transition flex items-center justify-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> 1. AI 家教指令生成器
+            </button>
+            <button onclick="switchTab('bug-lab')" id="tab-bug-lab" class="text-slate-600 hover:bg-slate-50 flex-1 py-2.5 px-4 rounded-xl text-sm sm:text-base transition flex items-center justify-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-magnifying-glass"></i> 2. 第一步：先抓出卡住的原因
+            </button>
+            <button onclick="switchTab('follow-up')" id="tab-follow-up" class="text-slate-600 hover:bg-slate-50 flex-1 py-2.5 px-4 rounded-xl text-sm sm:text-base transition flex items-center justify-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-comments"></i> 3. 卡關追問秘笈
+            </button>
+        </div>
+
+        <!-- ==================== 分頁 1: AI 家教指令生成器 ==================== -->
+        <section id="view-generator" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- 左側：三明治提問設定區 (7欄) -->
+            <div class="lg:col-span-7 space-y-5">
+                
+                <!-- 步驟引導卡片 -->
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+                    <div class="bg-amber-400 text-white w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-bold mt-0.5">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <div class="text-sm text-amber-900">
+                        <p class="font-bold text-base mb-1">💡 怎麼向 AI 求救最有效？</p>
+                        <p>請先在 Scratch 中把有問題的積木<strong>「截圖」</strong>下來，接著勾選下方的三明治設定，一鍵複製指令後，<strong>連同截圖一起貼給 AI</strong>！</p>
+                    </div>
+                </div>
+
+                <!-- 上層：角色與目標 -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="bg-blue-100 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-lg">三明治上層</span>
+                        <h2 class="font-bold text-lg text-slate-800">1. 設定角色與「原本希望的效果」</h2>
+                    </div>
+                    <div class="mb-3">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">角色名稱</label>
+                        <input type="text" id="role-name" value="敵人角色" oninput="updatePrompt()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">我原本希望達成的效果（可修改或補充）</label>
+                        <textarea id="expected-behavior" rows="3" oninput="updatePrompt()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm">1. 敵人會在畫面上隨機移動。
+2. 敵人被子彈打到時，會閃爍一下。
+3. 敵人總共被打到 3 次，就會消失（隱藏）。</textarea>
+                    </div>
+                </div>
+
+                <!-- 中層：目前發生的問題 (可勾選快速帶入) -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1 rounded-lg">三明治中層</span>
+                            <h2 class="font-bold text-lg text-slate-800">2. 目前發生的怪現象（點擊勾選）</h2>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                        <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="checkbox" checked onchange="updatePrompt()" class="bug-check mt-1 rounded text-blue-600 focus:ring-blue-500" value="敵人移動一下就卡住，不會持續移動。">
+                            <span class="text-sm text-slate-700 font-medium">敵人移動一下就卡住，不會持續移動</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="checkbox" checked onchange="updatePrompt()" class="bug-check mt-1 rounded text-blue-600 focus:ring-blue-500" value="被打到一次就直接消失，沒有撐到 3 次。">
+                            <span class="text-sm text-slate-700 font-medium">被打到一次就直接消失</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="checkbox" checked onchange="updatePrompt()" class="bug-check mt-1 rounded text-blue-600 focus:ring-blue-500" value="敵人一直閃爍，無法恢復正常。">
+                            <span class="text-sm text-slate-700 font-medium">敵人一直閃爍，無法恢復正常</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                            <input type="checkbox" checked onchange="updatePrompt()" class="bug-check mt-1 rounded text-blue-600 focus:ring-blue-500" value="受傷次數（變數）沒有正確累計。">
+                            <span class="text-sm text-slate-700 font-medium">受傷次數沒有正確累計</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">其他補充異常現象（選填）</label>
+                        <input type="text" id="extra-bug" placeholder="例如：角色飛到奇怪的角落、程式完全不會動..." oninput="updatePrompt()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 text-sm">
+                    </div>
+                </div>
+
+                <!-- 下層：家教引導規則（防作弊機制） -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-lg">三明治下層</span>
+                        <h2 class="font-bold text-lg text-slate-800">3. AI 家教引導規則（防抄襲設定）</h2>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                            <input type="checkbox" id="rule-no-answer" checked onchange="updatePrompt()" class="rounded text-emerald-600">
+                            <span class="text-sm font-medium text-slate-700">🚫 <strong>不給完整答案：</strong>不要直接給修改後的截圖或完整排列</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                            <input type="checkbox" id="rule-step-by-step" checked onchange="updatePrompt()" class="rounded text-emerald-600">
+                            <span class="text-sm font-medium text-slate-700">🪜 <strong>循序漸進引導：</strong>一次只給 1 個提示，等我測試回報再繼續</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                            <input type="checkbox" id="rule-plain-language" checked onchange="updatePrompt()" class="rounded text-emerald-600">
+                            <span class="text-sm font-medium text-slate-700">🗣️ <strong>國中生白話文：</strong>用淺顯易懂的語言解釋錯誤原因</span>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 右側：即時生成的指令預覽與複製區 (5欄) -->
+            <div class="lg:col-span-5">
+                <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 shadow-xl sticky top-24 border border-slate-700 flex flex-col h-auto">
+                    <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-700">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            <span class="ml-2 text-xs font-mono text-slate-400">AI_Tutor_Prompt.txt</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <!-- 新增：精簡版/詳細版切換 -->
+                            <label class="flex items-center gap-1.5 text-xs text-emerald-300 cursor-pointer bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-600">
+                                <input type="checkbox" id="compact-mode" checked onchange="updatePrompt()" class="rounded text-emerald-500">
+                                <span>⚡ 極簡好讀版</span>
+                            </label>
+                            <button onclick="resetDefaultPrompt()" class="text-xs text-slate-400 hover:text-white underline">
+                                恢復預設
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-amber-300 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-paperclip"></i> 記得先截圖你的 Scratch 積木，再貼上這段咒語！
+                    </p>
+
+                    <!-- 指令顯示框 (行數縮減為 13 行，視覺更清爽) -->
+                    <textarea id="generated-prompt" rows="13" readonly class="w-full bg-slate-800/80 text-slate-100 p-4 rounded-xl border border-slate-700 text-sm leading-relaxed font-sans focus:outline-none resize-none mb-4"></textarea>
+
+                    <!-- 複製按鈕 -->
+                    <button onclick="copyPrompt()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg transform active:scale-98 transition flex items-center justify-center gap-2 text-base">
+                        <i class="fa-regular fa-copy text-lg"></i> 一鍵複製 AI 家教指令
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==================== 分頁 2: 單一問題診斷室 (一步步來) ==================== -->
+        <section id="view-bug-lab" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+                    <div>
+                        <span class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">循序漸進練習・Step 1</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-800 mt-2">先別急著修全部！第一步：為什麼敵人動一下就卡住了？</h2>
+                        <p class="text-sm text-slate-600 mt-1">程式有很多問題時，要像剝洋蔥一樣<strong>「一次只修一個」</strong>。請觀察下方積木，點擊發光的地雷處看看發生了什麼事！</p>
+                    </div>
+                    <button onclick="toggleSingleHint()" id="reveal-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2 self-start whitespace-nowrap">
+                        <i class="fa-solid fa-eye"></i> <span>看第一個提示解析</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- 左側：簡化聚焦的積木結構 -->
+                    <div class="lg:col-span-6 bg-slate-100 p-5 rounded-2xl border-2 border-dashed border-slate-300 space-y-2 select-none">
+                        <div class="text-xs font-bold text-slate-500 mb-2 flex items-center justify-between">
+                            <span><i class="fa-solid fa-puzzle-piece mr-1"></i> 觀察迴圈結構（簡化示意）</span>
+                            <span class="text-rose-600">點擊紅色標記處 👇</span>
+                        </div>
+
+                        <div class="block-pill scratch-event"><i class="fa-solid fa-flag mr-1.5"></i> 當 綠旗 被點擊</div>
+                        
+                        <!-- 外層重複無限次 -->
+                        <div class="pl-3 border-l-4 border-amber-400 space-y-1.5 py-1">
+                            <div onclick="showSingleHint()" class="block-pill scratch-control cursor-pointer ring-2 ring-rose-500 ring-offset-2 animate-pulse">
+                                重複無限次（負責移動） <span class="ml-2 bg-rose-600 text-white text-xs px-1.5 py-0.5 rounded">點我檢查</span>
+                            </div>
+                            
+                            <div class="pl-4 space-y-1.5">
+                                <div class="block-pill scratch-motion">滑行 2.5 秒到 隨機位置</div>
+                                <div class="block-pill scratch-motion">移動 30 點</div>
+                                <div class="block-pill scratch-control">等待 0.9 秒</div>
+
+                                <!-- 內層重複無限次 -->
+                                <div onclick="showSingleHint()" class="block-pill scratch-control cursor-pointer ring-2 ring-rose-500 ring-offset-2 animate-pulse">
+                                    重複無限次（負責偵測子彈） <span class="ml-2 bg-rose-600 text-white text-xs px-1.5 py-0.5 rounded">卡死在這裡！</span>
+                                </div>
+                                <div class="pl-4 border-l-4 border-amber-400 space-y-1.5 py-2 text-xs text-slate-500 font-medium">
+                                    <div class="bg-white/80 p-2.5 rounded-lg border border-slate-200">
+                                        🔄 程式一走進這個內層迴圈，就會永遠在這裡面一直繞圈圈偵測子彈，<strong>再也出不去</strong>執行上面的「移動」了！
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右側：單一問題的引導卡片 -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div id="single-bug-card" class="bg-rose-50 border border-rose-200 rounded-2xl p-5 transition-all">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="bg-rose-600 text-white w-7 h-7 rounded-full inline-flex items-center justify-center text-sm font-bold">1</span>
+                                <h3 class="font-bold text-lg text-rose-900">為什麼會卡住？「無限迴圈」裡面又包了「無限迴圈」</h3>
+                            </div>
+                            
+                            <div id="single-bug-detail" class="hidden mt-3 pt-3 border-t border-rose-200 text-sm text-slate-700 space-y-3">
+                                <p><strong>💡 白話文解釋：</strong><br>「重複無限次」就像一個<strong>沒有出口的操場跑道</strong>。你讓角色跑進外圈（移動）一次後，馬上叫它轉進內圈（偵測子彈）無限跑圈，它就永遠回不到外圈繼續移動了！</p>
+                                
+                                <div class="bg-white p-3.5 rounded-xl border border-rose-200">
+                                    <p class="font-bold text-emerald-700 mb-1">🛠️ 第一步動手試試看：</p>
+                                    <p class="text-slate-600">把「移動」和「偵測子彈」拆成<strong>兩串分開的積木</strong>（各自用一個《當綠旗被點擊》開頭），讓它們同時各自執行！</p>
+                                </div>
+
+                                <div class="bg-blue-50 p-3.5 rounded-xl border border-blue-200 text-blue-900">
+                                    <p class="font-bold mb-1">🚀 修好移動之後呢？</p>
+                                    <p class="text-xs">先按綠旗測試！確認敵人會順暢移動後，再回到 AI 對話框告訴它：「我修好移動了，請給我第二個提示！」這就是一步步學習的方法！</p>
+                                </div>
+                            </div>
+
+                            <div id="single-bug-placeholder" class="mt-3 text-sm text-rose-700/80 italic">
+                                👉 點擊左側發光的積木，或按右上角按鈕查看解析...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 分頁 3: 卡關追問秘笈 ==================== -->
+        <section id="view-follow-up" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h2 class="text-xl font-black text-slate-800 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-comments text-purple-600"></i> 一步步跟 AI 對話的「追問秘笈」
+                </h2>
+                <p class="text-sm text-slate-600 mb-5">當 AI 給你第一個提示後，不要一次問完所有問題。修好一個、測試成功後，再複製下面的句子繼續向 AI 拿下一關的提示！</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- 追問 1 -->
+                    <div class="border border-slate-200 rounded-xl p-4 flex flex-col justify-between bg-slate-50/50">
+                        <div>
+                            <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">進階第一步：回報測試成功</span>
+                            <p class="text-sm text-slate-700 mt-2 font-medium">「我照著你的第一個提示修改了！現在敵人已經可以正常移動，不會卡住了。請你再給我第二個提示，幫我解決下一個問題！」</p>
+                        </div>
+                        <button onclick="copyText(this.previousElementSibling.querySelector('p').innerText)" class="mt-4 w-full bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold py-2 rounded-lg text-xs transition flex items-center justify-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i> 複製這句追問
+                        </button>
+                    </div>
+
+                    <!-- 追問 2 -->
+                    <div class="border border-slate-200 rounded-xl p-4 flex flex-col justify-between bg-slate-50/50">
+                        <div>
+                            <span class="text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded">卡關時：請 AI 講得更白話</span>
+                            <p class="text-sm text-slate-700 mt-2 font-medium">「你剛剛說的提示我還有一點看不懂，可以不用程式術語，用生活中的例子解釋給我聽，為什麼這兩塊積木放在一起會衝突嗎？」</p>
+                        </div>
+                        <button onclick="copyText(this.previousElementSibling.querySelector('p').innerText)" class="mt-4 w-full bg-white hover:bg-purple-50 text-purple-700 border border-purple-200 font-bold py-2 rounded-lg text-xs transition flex items-center justify-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i> 複製這句追問
+                        </button>
+                    </div>
+
+                    <!-- 追問 3 -->
+                    <div class="border border-slate-200 rounded-xl p-4 flex flex-col justify-between bg-slate-50/50">
+                        <div>
+                            <span class="text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded">檢查邏輯：確認自己的想法</span>
+                            <p class="text-sm text-slate-700 mt-2 font-medium">「我想把『如果碰到子彈』裡面的『隱藏』積木拿掉，因為我要打到 3 次才隱藏，請問這樣改的方向對嗎？」</p>
+                        </div>
+                        <button onclick="copyText(this.previousElementSibling.querySelector('p').innerText)" class="mt-4 w-full bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 font-bold py-2 rounded-lg text-xs transition flex items-center justify-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i> 複製這句追問
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-6xl mx-auto px-4 text-center text-xs text-slate-500">
+            Scratch 程式設計學習小幫手｜一步一步思考，自己抓出 Bug 最有成就感！
+        </div>
+    </footer>
+
+    <!-- JavaScript 互動邏輯 -->
+    <script>
+        // 1. 初始化指令生成 (已移除【四、教學目標】)
+        function updatePrompt() {
+            const roleName = document.getElementById('role-name').value.trim() || '角色';
+            const expected = document.getElementById('expected-behavior').value.trim();
+            
+            // 收集勾選的異常問題
+            const bugChecks = document.querySelectorAll('.bug-check:checked');
+            let bugList = [];
+            bugChecks.forEach((cb, index) => {
+                bugList.push(`${index + 1}. ${cb.value}`);
+            });
+            
+            const extraBug = document.getElementById('extra-bug').value.trim();
+            if (extraBug) {
+                bugList.push(`${bugList.length + 1}. ${extraBug}`);
+            }
+            const bugsText = bugList.length > 0 ? bugList.join('\n') : '1. 程式執行結果與預期不符，請幫我檢查邏輯。';
+
+            // 收集引導規則
+            const noAnswer = document.getElementById('rule-no-answer').checked;
+            const stepByStep = document.getElementById('rule-step-by-step').checked;
+            const plainLang = document.getElementById('rule-plain-language').checked;
+            const isCompact = document.getElementById('compact-mode').checked;
+
+            let fullPrompt = '';
+
+            if (isCompact) {
+                // ⚡ 極簡好讀版（專為國中生設計，一眼看完不冗長）
+                let compactRules = ['1. 用國中生聽得懂的白話文，指出哪裡寫錯及原因。'];
+                if (noAnswer) compactRules.push('2. 🚫 不要直接給完整答案或改好的截圖，讓我自己改。');
+                if (stepByStep) compactRules.push('3. 🪜 一次只給我「第 1 個修改提示」，等我測試成功再給下一個。');
+
+                fullPrompt = `你是我的 Scratch 程式家教，我是國中生。這張圖是我的「${roleName}」程式。
+
+🎯【原本想做的效果】
+${expected}
+
+🐛【現在發生的問題】
+${bugsText}
+
+📋【請這樣教我】
+${compactRules.join('\n')}`;
+
+            } else {
+                // 📖 完整詳細版
+                let rules = [
+                    '1. 觀察與診斷：先檢查圖片中的積木，找出可能造成上述問題的積木位置或程式邏輯。'
+                ];
+                let ruleNum = 2;
+
+                if (plainLang) {
+                    rules.push(`${ruleNum++}. 說明原因：用國中生聽得懂的語言，解釋為什麼這些積木會導致問題發生。`);
+                }
+                rules.push(`${ruleNum++}. 提示引導：請提供 2～3 個具體的修改提示，告訴我應該檢查哪些積木、思考哪些條件。`);
+                if (noAnswer) {
+                    rules.push(`${ruleNum++}. 保留思考空間：不要直接提供修改完成的截圖、完整程式或所有正確積木排列，讓我自己動手修改。`);
+                }
+                if (stepByStep) {
+                    rules.push(`${ruleNum++}. 循序漸進：一次先給我第一個提示，等我修改並回報測試結果後，再繼續引導我。`);
+                }
+
+                fullPrompt = `你現在是一位耐心、擅長引導學生思考的 Scratch 程式設計家教，而我是一位正在學習 Scratch 的國中生。
+這張圖片是我設計的「${roleName}」程式，請仔細觀察圖片中的積木排列、執行順序、判斷條件及迴圈結構。
+
+【一、我原本希望達成的效果】
+${expected}
+
+【二、目前發生的問題】
+${bugsText}
+
+【三、請你按照以下規則引導我】
+${rules.join('\n')}
+
+請記住：你是我的家教，不是幫我寫程式的人，請一步一步引導我自己把程式修好！`;
+            }
+
+            document.getElementById('generated-prompt').value = fullPrompt;
+        }
+
+        // 恢復預設值
+        function resetDefaultPrompt() {
+            document.getElementById('role-name').value = '敵人角色';
+            document.getElementById('expected-behavior').value = `1. 敵人會在畫面上隨機移動。\n2. 敵人被子彈打到時，會閃爍一下。\n3. 敵人總共被打到 3 次，就會消失（隱藏）。`;
+            document.getElementById('extra-bug').value = '';
+            document.querySelectorAll('.bug-check').forEach(cb => cb.checked = true);
+            document.getElementById('rule-no-answer').checked = true;
+            document.getElementById('rule-step-by-step').checked = true;
+            document.getElementById('rule-plain-language').checked = true;
+            document.getElementById('compact-mode').checked = true;
+            updatePrompt();
+            showToast('已恢復為預設的「極簡版」指令！');
+        }
+
+        // 2. 複製功能 (使用相容性最高的 execCommand)
+        function copyPrompt() {
+            const textarea = document.getElementById('generated-prompt');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('成功複製指令！快去貼給 AI 並附上截圖吧！');
+            } catch (err) {
+                showToast('複製失敗，請手動全選複製', true);
+            }
+            window.getSelection().removeAllRanges();
+        }
+
+        function copyText(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('追問指令已複製！');
+            } catch (err) {
+                showToast('複製失敗', true);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // 提示訊息顯示 (取代 alert)
+        let toastTimeout;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = document.getElementById('toast-icon');
+            
+            msgEl.innerText = message;
+            iconEl.className = isError 
+                ? 'fa-solid fa-circle-exclamation text-rose-400 text-lg' 
+                : 'fa-solid fa-circle-check text-emerald-400 text-lg';
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // 3. 分頁切換邏輯
+        function switchTab(tabName) {
+            const tabs = ['generator', 'bug-lab', 'follow-up'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const view = document.getElementById(`view-${t}`);
+                if (t === tabName) {
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('text-slate-600');
+                    view.classList.remove('hidden');
+                } else {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('text-slate-600');
+                    view.classList.add('hidden');
+                }
+            });
+        }
+
+        // 4. 單一問題診斷室互動
+        let singleHintShown = false;
+        function showSingleHint() {
+            singleHintShown = true;
+            updateSingleHintUI();
+        }
+
+        function toggleSingleHint() {
+            singleHintShown = !singleHintShown;
+            updateSingleHintUI();
+        }
+
+        function updateSingleHintUI() {
+            const detail = document.getElementById('single-bug-detail');
+            const placeholder = document.getElementById('single-bug-placeholder');
+            const btn = document.getElementById('reveal-btn');
+            const card = document.getElementById('single-bug-card');
+
+            if (singleHintShown) {
+                detail.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i> <span>隱藏提示解析</span>';
+                card.classList.add('ring-2', 'ring-rose-400');
+            } else {
+                detail.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                btn.innerHTML = '<i class="fa-solid fa-eye"></i> <span>看第一個提示解析</span>';
+                card.classList.remove('ring-2', 'ring-rose-400');
+            }
+        }
+
+        // 頁面載入時執行一次初始化
+        window.onload = function() {
+            updatePrompt();
+        };
+    </script>
+</body>
+</html>
