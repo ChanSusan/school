@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>別把大腦外包給實習生：辯論賽前暖身</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Font Awesome 圖示 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- 引入 Noto Sans TC 字體 -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+    /* 投影片切換動畫 */
+    .slide {
+      display: none;
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    .slide.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-900 min-h-screen flex flex-col justify-between overflow-x-hidden select-none">
+
+  <!-- 頂部進度條與標題列 -->
+  <header class="w-full bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-30">
+    <div class="flex items-center gap-2 text-slate-100 font-bold text-sm sm:text-base">
+      <i class="fa-solid fa-brain text-orange-500"></i>
+      <span>別把大腦外包給實習生</span>
+    </div>
+    <div class="flex items-center gap-3 text-xs sm:text-sm text-slate-400">
+      <span id="slideCounter">1 / 13</span>
+      <button id="toggleFullBtn" onclick="toggleFullScreen()" class="p-2 rounded-lg hover:bg-slate-800 text-slate-300 transition" title="全螢幕切換">
+        <i class="fa-solid fa-expand"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- 進度條 -->
+  <div class="w-full h-1 bg-slate-800">
+    <div id="progressBar" class="h-full bg-orange-500 transition-all duration-300" style="width: 7.69%;"></div>
+  </div>
+  </header>
+
+  <!-- 進度條 -->
+  <div class="w-full h-1 bg-slate-800">
+    <div id="progressBar" class="h-full bg-orange-500 transition-all duration-300" style="width: 11.11%;"></div>
+  </div>
+
+  <!-- 主要投影片容器 -->
+  <main class="flex-grow flex items-center justify-center p-3 sm:p-6 lg:p-8">
+    <div class="w-full max-w-6xl min-h-[540px] sm:min-h-[600px] lg:aspect-[16/9] rounded-2xl shadow-2xl overflow-hidden flex flex-col relative bg-white">
+
+      <!-- Slide 1: 封面 -->
+      <section class="slide active flex-col justify-center px-8 sm:px-16 py-12 bg-slate-900 text-slate-50 h-full w-full flex-grow">
+        <p class="text-sm sm:text-lg font-bold text-orange-500 tracking-widest mb-4">
+          辯論賽前暖身｜反方思考啟動
+        </p>
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black leading-tight mb-6">
+          別把大腦外包給實習生
+        </h1>
+        <p class="text-lg sm:text-2xl text-slate-300 max-w-2xl leading-relaxed">
+          用生成式 AI 寫作業，你變強了還是「當機」了？
+        </p>
+        <div class="w-20 h-1.5 bg-orange-500 rounded-full mt-10"></div>
+      </section>
+
+      <!-- Slide 2: 核心問題 -->
+      <section class="slide flex-col justify-center items-center text-center px-8 sm:px-16 py-12 bg-slate-50 h-full w-full flex-grow">
+        <p class="text-sm sm:text-lg font-bold text-teal-600 tracking-widest mb-6">
+          今天的靈魂拷問
+        </p>
+        <h2 class="text-3xl sm:text-5xl font-black text-slate-900 leading-snug max-w-4xl">
+          當作業變得「又快又完美」<br>
+          我大腦裡真正留下的東西是什麼？
+        </h2>
+        <div class="w-16 h-1.5 bg-teal-600 rounded-full mt-10"></div>
+      </section>
+
+      <!-- Slide 3: 體驗一（程式碼迴圈 + 互動遮罩） -->
+      <section class="slide flex-col px-6 sm:px-12 py-8 sm:py-10 bg-slate-50 h-full w-full flex-grow">
+        <p class="text-sm sm:text-base font-bold text-teal-600 mb-1">
+          體驗一：假裝很懂大挑戰
+        </p>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mb-6">
+          為什麼寫程式要用「迴圈」？
+        </h2>
+        <div class="flex-grow flex flex-col lg:flex-row gap-6 lg:gap-10 items-center">
+          <div class="w-full lg:flex-1 flex flex-col gap-5 relative">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-100 relative overflow-hidden">
+              <p class="text-sm sm:text-base font-bold text-teal-600 mb-3">
+                <i class="fa-solid fa-robot mr-2"></i>AI 的完美解答
+              </p>
+              <p class="text-lg sm:text-2xl font-medium text-slate-900 leading-relaxed">
+                迴圈結構能大幅提升程式碼的<b>可讀性與可維護性</b>，降低時間與空間複雜度並避免過長代碼，使程式更具備<b>擴充性</b>。
+              </p>
+              <!-- 互動突襲遮罩 -->
+              <div id="blackoutOverlay" class="absolute inset-0 bg-slate-900 flex flex-col items-center justify-center text-white p-6 text-center opacity-0 pointer-events-none transition-opacity duration-300">
+                <i class="fa-solid fa-power-off text-4xl text-orange-500 mb-3"></i>
+                <p class="text-xl sm:text-2xl font-black">螢幕已關閉！</p>
+                <p class="text-slate-300 mt-1 text-sm sm:text-base">現在請用「人話」解釋給大家聽！</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <p class="text-lg sm:text-xl font-bold text-orange-500">
+                <i class="fa-solid fa-hand-pointer mr-1"></i> 覺得超棒、看懂的舉手！
+              </p>
+              <button onclick="toggleBlackout()" id="blackoutBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm sm:text-base font-bold shadow transition flex items-center gap-2">
+                <i class="fa-solid fa-eye-slash"></i> 突襲關螢幕
+              </button>
+            </div>
+          </div>
+          <div class="w-full lg:w-[400px] h-56 sm:h-72 lg:h-80 rounded-2xl overflow-hidden bg-slate-900 shadow-lg flex-shrink-0">
+            <img src="https://www.minitap.ai/_next/image?url=https%3A%2F%2Fcdn.sanity.io%2Fimages%2F5b5hto6c%2Fproduction%2F5b4e4b0cecad999eecb73df43da0ad06e77d4de3-1672x941.png&w=3840&q=75"
+                 onerror="this.src='https://placehold.co/600x450/0f172a/38bdf8?text=Code+Loop+AI'"
+                 alt="程式碼迴圈發光螢幕插圖"
+                 class="w-full h-full object-cover">
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 4: 體驗一揭曉（流暢的錯覺） -->
+      <section class="slide flex-col px-6 sm:px-12 py-8 sm:py-10 bg-white h-full w-full flex-grow">
+        <p class="text-sm sm:text-base font-bold text-orange-500 mb-1">
+          體驗一：突襲關掉投影！
+        </p>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mb-4">
+          一關螢幕，你還講得出來嗎？
+        </h2>
+        <div class="flex-grow flex flex-col justify-center items-center text-center gap-8">
+          <p class="text-3xl sm:text-5xl font-black text-slate-900 leading-snug max-w-4xl">
+            請<br>
+            <span class="text-orange-500">用人話告訴我：</span><br>
+            100 次改成 1000 次，差在哪？
+          </p>
+          <div class="bg-slate-100 rounded-2xl px-6 sm:px-10 py-5 border border-slate-200">
+            <p class="text-lg sm:text-2xl font-bold text-teal-600">
+              看得懂 ≠ 真的會　這就是「流暢的錯覺」
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 5: 體驗二（選項 C：K-pop 肌肉記憶） -->
+      <section class="slide flex-col px-6 sm:px-12 py-8 sm:py-10 bg-slate-50 h-full w-full flex-grow">
+        <p class="text-sm sm:text-base font-bold text-teal-600 mb-1">
+          體驗二：長期記憶怎麼來？
+        </p>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mb-6">
+          看 10 遍 K-pop，你就會跳了嗎？
+        </h2>
+        <div class="flex-grow flex flex-col lg:flex-row gap-6 lg:gap-10 items-center">
+          <div class="w-full lg:w-[420px] h-56 sm:h-72 lg:h-80 rounded-2xl overflow-hidden bg-slate-200 shadow-lg flex-shrink-0">
+            <img src="https://media.istockphoto.com/id/2226388542/vector/group-of-animated-performers-in-colorful-outfits.jpg?s=612x612&w=0&k=20&c=fc00Z5N7q1eG6xINPz7E5PiO4o0Y1spXoxVkiZxa5Rs="
+                 onerror="this.src='https://placehold.co/600x450/f1f5f9/f97316?text=K-pop+Dance'"
+                 alt="青少年在聚光燈舞台上跳K-pop插圖"
+                 class="w-full h-full object-cover">
+          </div>
+          <div class="w-full lg:flex-1 flex flex-col gap-5">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+              <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
+                <i class="fa-solid fa-eye text-orange-500 mr-2"></i>只用眼睛看 AI 答案
+              </h3>
+              <p class="text-base sm:text-lg text-slate-600">
+                以為自己會跳，上台直接變木頭人。
+              </p>
+            </div>
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+              <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
+                <i class="fa-solid fa-brain text-teal-600 mr-2"></i>自己動手卡拍試錯
+              </h3>
+              <p class="text-base sm:text-lg text-slate-600">
+                重來幾次，才會刻進大腦長期記憶。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 6: 類比互動（機器人健身房） -->
+      <section class="slide flex-col px-6 sm:px-12 py-8 sm:py-10 bg-white h-full w-full flex-grow">
+        <p class="text-sm sm:text-base font-bold text-orange-500 mb-1">
+          類比互動：大腦跟肌肉一樣
+        </p>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mb-6">
+          派機器人去健身房，誰會變壯？
+        </h2>
+        <div class="flex-grow flex flex-col lg:flex-row gap-6 lg:gap-10 items-center">
+          <div class="w-full lg:flex-1 flex flex-col gap-6">
+            <p class="text-2xl sm:text-3xl font-bold text-slate-900 leading-snug">
+              你坐著喝珍奶<br>
+              派機器人幫你舉啞鈴 100 下
+            </p>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-slate-100 rounded-xl p-5">
+                <h3 class="text-sm sm:text-base font-bold text-teal-600 mb-1">變強的是誰？</h3>
+                <p class="text-lg sm:text-2xl font-black text-slate-900">AI 伺服器</p>
+              </div>
+              <div class="bg-orange-50 rounded-xl p-5">
+                <h3 class="text-sm sm:text-base font-bold text-orange-500 mb-1">大腦會怎樣？</h3>
+                <p class="text-lg sm:text-2xl font-black text-slate-900">用進廢退</p>
+              </div>
+            </div>
+            <p class="text-base sm:text-xl font-bold text-slate-600">
+              <i class="fa-solid fa-dumbbell text-orange-500 mr-2"></i>全班動手舉起空氣啞鈴！
+            </p>
+          </div>
+          <div class="w-full lg:w-[400px] h-56 sm:h-72 lg:h-80 rounded-2xl overflow-hidden bg-slate-50 shadow-lg flex-shrink-0">
+            <img src="https://img.magnific.com/free-vector/cute-astronaut-lifting-dumbbell-cartoon-icon-illustration-science-sport-icon-concept-isolated-flat-cartoon-style_138676-2383.jpg?semt=ais_hybrid&w=740&q=80"
+                 onerror="this.src='https://placehold.co/600x450/fff7ed/f97316?text=Robot+Gym'"
+                 alt="機器人在健身房舉啞鈴插圖"
+                 class="w-full h-full object-cover">
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 7: 角色對比（槍手 vs 家教） -->
+      <section class="slide flex-col px-6 sm:px-12 py-8 sm:py-10 bg-slate-50 h-full w-full flex-grow">
+        <p class="text-sm sm:text-base font-bold text-teal-600 mb-1">
+          角色對比：誰才是大腦 CEO？
+        </p>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mb-6">
+          先自己卡關，再叫家教上班！
+        </h2>
+        <div class="flex-grow flex flex-col lg:flex-row gap-5 items-center">
+          <div class="w-full lg:flex-1 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-red-100">
+              <p class="text-base sm:text-lg font-bold text-red-500 mb-3">
+                <i class="fa-solid fa-xmark mr-1"></i> 把 AI 當「代寫槍手」
+              </p>
+              <h3 class="text-xl sm:text-2xl font-black text-slate-900 mb-2">
+                幫我寫完這份作業！
+              </h3>
+              <p class="text-base text-slate-600">
+                交給它全包，自己淪為廢柴老闆。
+              </p>
+            </div>
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-teal-100">
+              <p class="text-base sm:text-lg font-bold text-teal-600 mb-3">
+                <i class="fa-solid fa-check mr-1"></i> 把 AI 當「金牌家教」
+              </p>
+              <h3 class="text-xl sm:text-2xl font-black text-slate-900 mb-2">
+                幫我抓錯，別給答案！
+              </h3>
+              <p class="text-base text-slate-600">
+                保留思考主導權，自己才是 CEO。
+              </p>
+            </div>
+          </div>
+          <div class="w-full lg:w-[280px] h-52 sm:h-64 rounded-2xl overflow-hidden bg-white shadow-lg flex-shrink-0">
+            <img src="https://img.magnific.com/premium-vector/ai-robot-tutor-chatbot-helping-male-student-homework-personalized-elearning-concept-illustration_201911-471.jpg?semt=ais_hybrid&w=740&q=80"
+                 onerror="this.src='https://placehold.co/400x400/f0fdfa/0d9488?text=AI+Tutor'"
+                 alt="AI家教協助學生學習插圖"
+                 class="w-full h-full object-cover">
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 8: 辯論武器庫（反方神吐槽） -->
+      <section class="slide flex-col px-6 sm:px-12 py-8 sm:py-10 bg-white h-full w-full flex-grow">
+        <p class="text-sm sm:text-base font-bold text-orange-500 mb-1">
+          辯論武器庫：反方神吐槽
+        </p>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mb-6">
+          反方立場，待會上場用！
+        </h2>
+        <div class="flex-grow grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 items-center">
+          <div class="bg-slate-50 rounded-2xl p-6 sm:p-7 border border-slate-100 h-full flex flex-col justify-center">
+            <h3 class="text-lg sm:text-2xl font-bold text-teal-600 mb-2">
+              <i class="fa-solid fa-bolt mr-2"></i>大腦錯覺（迴圈梗）
+            </h3>
+            <p class="text-base sm:text-xl text-slate-800">
+              一關掉螢幕就當機，考場不會開 AI！
+            </p>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-6 sm:p-7 border border-slate-100 h-full flex flex-col justify-center">
+            <h3 class="text-lg sm:text-2xl font-bold text-orange-500 mb-2">
+              <i class="fa-solid fa-music mr-2"></i>長期記憶（K-pop 梗）
+            </h3>
+            <p class="text-base sm:text-xl text-slate-800">
+              看懂不代表會跳，段考音樂一下就漏拍！
+            </p>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-6 sm:p-7 border border-slate-100 h-full flex flex-col justify-center">
+            <h3 class="text-lg sm:text-2xl font-bold text-orange-500 mb-2">
+              <i class="fa-solid fa-dumbbell mr-2"></i>用進廢退（健身房梗）
+            </h3>
+            <p class="text-base sm:text-xl text-slate-800">
+              派機器人舉啞鈴，退化的是我們的大腦！
+            </p>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-6 sm:p-7 border border-slate-100 h-full flex flex-col justify-center">
+            <h3 class="text-lg sm:text-2xl font-bold text-teal-600 mb-2">
+              <i class="fa-solid fa-user-tie mr-2"></i>正確姿勢（家教梗）
+            </h3>
+            <p class="text-base sm:text-xl text-slate-800">
+              先自己卡關思考，再叫 AI 家教上班！
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 9: AI 素養升級 (一~三) 內容偏誤、多樣性與篩檢 -->
+      <section class="slide flex-col px-6 sm:px-12 py-8 sm:py-10 bg-slate-50 h-full w-full flex-grow">
+        <p class="text-sm sm:text-base font-bold text-teal-600 mb-1">
+          AI 素養升級｜情報真偽篇（一～三）
+        </p>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mb-6">
+          AI 講的話，能 100% 全信嗎？
+        </h2>
+        <div class="flex-grow grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-center">
+            <div class="w-12 h-12 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-2xl mb-4">
+              <i class="fa-solid fa-scale-unbalanced"></i>
+            </div>
+            <p class="text-xs font-bold text-orange-500 tracking-wider mb-1">觀念一</p>
+            <h3 class="text-xl font-black text-slate-900 mb-2">內容可能有所偏誤</h3>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              生成式 AI 只是靠統計拼字，可能一本正經地胡說八道（幻覺）或帶有刻板印象。
+            </p>
+          </div>
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-center">
+            <div class="w-12 h-12 rounded-xl bg-teal-100 text-teal-600 flex items-center justify-center text-2xl mb-4">
+              <i class="fa-solid fa-filter"></i>
+            </div>
+            <p class="text-xs font-bold text-teal-600 tracking-wider mb-1">觀念二</p>
+            <h3 class="text-xl font-black text-slate-900 mb-2">減少訊息的多樣性</h3>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              大家都問同一個 AI，容易得出千篇一律的答案，讓少數觀點與創意被邊緣化。
+            </p>
+          </div>
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-center">
+            <div class="w-12 h-12 rounded-xl bg-slate-200 text-slate-700 flex items-center justify-center text-2xl mb-4">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <p class="text-xs font-bold text-slate-500 tracking-wider mb-1">觀念三</p>
+            <h3 class="text-xl font-black text-slate-900 mb-2">辨識工具僅初步篩檢</h3>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              AI 偵測工具並不是 100% 準確的測謊機，只能當參考，最後仍要靠人腦查證！
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 10: AI 素養升級 (四) 深偽技術與求助管道 -->
+      <section class="slide flex-col px-6 sm:px-12 py-8 sm:py-10 bg-white h-full w-full flex-grow">
+        <p class="text-sm sm:text-base font-bold text-red-500 mb-1">
+          AI 素養升級｜防詐與自保篇（四）
+        </p>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mb-6">
+          眼見不一定為憑：小心「深偽技術」
+        </h2>
+        <div class="flex-grow flex flex-col lg:flex-row gap-6 items-stretch">
+          <div class="w-full lg:w-1/2 bg-red-50 rounded-2xl p-6 sm:p-8 border border-red-100 flex flex-col justify-center">
+            <div class="flex items-center gap-3 text-red-600 font-black text-2xl mb-4">
+              <i class="fa-solid fa-masks-theater"></i>
+              <span>Deepfake 日益逼真</span>
+            </div>
+            <p class="text-base sm:text-lg text-slate-800 leading-relaxed mb-4">
+              AI 換臉、合成聲音越來越難分辨，可能會製造出<b>不實的影片、語音或假新聞</b>，甚至被用來惡意合成他人的不雅影像。
+            </p>
+            <p class="text-sm sm:text-base font-bold text-red-700 bg-white/80 rounded-xl p-4 border border-red-200">
+              <i class="fa-solid fa-triangle-exclamation mr-2"></i>
+              遇到疑似變造影像：不轉傳、不嘲笑、先截圖保存證據！
+            </p>
+          </div>
+          <div class="w-full lg:w-1/2 flex flex-col gap-4 justify-center">
+            <p class="text-sm font-bold text-slate-500 tracking-wider">遇到網路傷害，立刻找這兩個超強後盾：</p>
+            <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-orange-500 flex items-center justify-center text-xl flex-shrink-0">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+              <div>
+                <h3 class="text-lg sm:text-xl font-black">衛生福利部性影像處理中心</h3>
+                <p class="text-slate-300 text-sm mt-1">協助下架不實或未經同意散布的性影像，提供申訴與保護。</p>
+              </div>
+            </div>
+            <div class="bg-teal-600 text-white rounded-2xl p-6 shadow-md flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-xl flex-shrink-0">
+                <i class="fa-solid fa-headset"></i>
+              </div>
+              <div>
+                <h3 class="text-lg sm:text-xl font-black">iWIN 網路內容防護機構</h3>
+                <p class="text-teal-50 text-sm mt-1">保護兒少免於有害網路內容、霸凌與不實影像的申訴管道。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 11: AI 素養升級 (五~六) 隱私、機密、智財與學術倫理 -->
+      <section class="slide flex-col px-6 sm:px-12 py-8 sm:py-10 bg-slate-50 h-full w-full flex-grow">
+        <p class="text-sm sm:text-base font-bold text-orange-500 mb-1">
+          AI 素養升級｜隱私與智財篇（五～六）
+        </p>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mb-6">
+          別把秘密告訴 AI，也別把它的作品當成你的！
+        </h2>
+        <div class="flex-grow grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-col justify-center">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl mb-4">
+              <i class="fa-solid fa-user-lock"></i>
+            </div>
+            <p class="text-xs font-bold text-indigo-600 tracking-wider mb-1">觀念五</p>
+            <h3 class="text-2xl font-black text-slate-900 mb-3">可能洩漏個人與組織的隱私與機密</h3>
+            <p class="text-base text-slate-600 leading-relaxed">
+              你輸入的對話可能被用來訓練模型。<b>真實姓名、住址、電話、同學照片、公司或學校機密</b>，通通不要隨便餵給 AI！
+            </p>
+          </div>
+          <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-col justify-center">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mb-4">
+              <i class="fa-solid fa-copyright"></i>
+            </div>
+            <p class="text-xs font-bold text-amber-600 tracking-wider mb-1">觀念六</p>
+            <h3 class="text-2xl font-black text-slate-900 mb-3">避免侵犯智慧財產權與學術倫理</h3>
+            <p class="text-base text-slate-600 leading-relaxed">
+              過度依賴 AI 可能無意間<b>抄襲他人受保護的作品</b>，或把 AI 生成內容冒充原創作業，違反學術倫理與考試公平性。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 12: AI 素養升級 (七~八) 規範與誠信原則 -->
+      <section class="slide flex-col px-6 sm:px-12 py-8 sm:py-10 bg-white h-full w-full flex-grow">
+        <p class="text-sm sm:text-base font-bold text-teal-600 mb-1">
+          AI 素養升級｜規範與誠信篇（七～八）
+        </p>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mb-6">
+          當個有格調的 AI 使用者
+        </h2>
+        <div class="flex-grow flex flex-col justify-center gap-6">
+          <div class="bg-slate-50 rounded-2xl p-6 sm:p-8 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+            <div class="w-14 h-14 rounded-2xl bg-teal-600 text-white flex items-center justify-center text-2xl flex-shrink-0">
+              <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-teal-600 tracking-wider mb-1">觀念七</p>
+              <h3 class="text-xl sm:text-2xl font-black text-slate-900 mb-1">遵守「生成式人工智慧」服務使用規範</h3>
+              <p class="text-base text-slate-600">使用前留意年齡限制、禁止事項與版權條款，不拿 AI 來製造假訊息、騷擾他人或作弊。</p>
+            </div>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-6 sm:p-8 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+            <div class="w-14 h-14 rounded-2xl bg-orange-500 text-white flex items-center justify-center text-2xl flex-shrink-0">
+              <i class="fa-solid fa-handshake"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-orange-500 tracking-wider mb-1">觀念八</p>
+              <h3 class="text-xl sm:text-2xl font-black text-slate-900 mb-1">遵守倫理與誠信使用原則</h3>
+              <p class="text-base text-slate-600">誠實揭露「我有哪部分使用了 AI 協助」，為自己交出去的每一個字、每一張圖負起責任！</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 13: 結尾 -->
+      <section class="slide flex-col justify-center items-center text-center px-8 sm:px-16 py-12 bg-slate-900 text-slate-50 h-full w-full flex-grow">
+        <p class="text-sm sm:text-xl font-bold text-orange-500 tracking-widest mb-4">
+          反方武器上膛完畢
+        </p>
+        <h2 class="text-4xl sm:text-6xl font-black leading-tight mb-6">
+          準備好開辯了嗎？
+        </h2>
+        <p class="text-lg sm:text-2xl text-slate-300">
+          先自己卡關，再叫家教上班！
+        </p>
+        <button onclick="goToSlide(0)" class="mt-10 px-6 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold transition shadow-lg">
+          <i class="fa-solid fa-rotate-left mr-2"></i>回到第一頁
+        </button>
+        <p class="mt-12 text-xs sm:text-sm text-slate-400 tracking-wide">
+          <i class="fa-solid fa-robot mr-1 text-orange-400"></i> 備註：本教材簡報與互動網頁為 AI 協作製作
+        </p>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 底部控制列 -->
+  <footer class="w-full bg-slate-900/90 backdrop-blur border-t border-slate-800 px-4 sm:px-6 py-3 flex items-center justify-between">
+    <button onclick="prevSlide()" id="prevBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base transition flex items-center gap-2">
+      <i class="fa-solid fa-chevron-left"></i> 上一頁
+    </button>
+
+    <!-- 頁碼圓點指示器 -->
+    <div id="dotsContainer" class="hidden sm:flex items-center gap-2"></div>
+
+    <button onclick="nextSlide()" id="nextBtn" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base transition flex items-center gap-2">
+      下一頁 <i class="fa-solid fa-chevron-right"></i>
+    </button>
+  </footer>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const slideCounter = document.getElementById('slideCounter');
+    const progressBar = document.getElementById('progressBar');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsContainer = document.getElementById('dotsContainer');
+    let currentSlide = 0;
+
+    // 初始化頁碼圓點
+    function initDots() {
+      dotsContainer.innerHTML = '';
+      slides.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.className = `h-2.5 rounded-full transition-all duration-300 ${idx === 0 ? 'w-8 bg-orange-500' : 'w-2.5 bg-slate-600 hover:bg-slate-400'}`;
+        dot.onclick = () => goToSlide(idx);
+        dot.setAttribute('aria-label', `前往第 ${idx + 1} 頁`);
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    // 切換到指定頁面
+    function goToSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+
+      // 重設「突襲關螢幕」遮罩狀態
+      if (currentSlide !== 2) {
+        const overlay = document.getElementById('blackoutOverlay');
+        const btn = document.getElementById('blackoutBtn');
+        if (overlay && btn) {
+          overlay.classList.add('opacity-0', 'pointer-events-none');
+          btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i> 突襲關螢幕';
+        }
+      }
+
+      updateUI();
+    }
+
+    function nextSlide() {
+      goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      goToSlide(currentSlide - 1);
+    }
+
+    // 更新計數器、進度條、按鈕與圓點
+    function updateUI() {
+      slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+      const progress = ((currentSlide + 1) / slides.length) * 100;
+      progressBar.style.width = `${progress}%`;
+
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === slides.length - 1;
+
+      const dots = dotsContainer.querySelectorAll('button');
+      dots.forEach((dot, idx) => {
+        if (idx === currentSlide) {
+          dot.className = 'h-2.5 w-8 rounded-full bg-orange-500 transition-all duration-300';
+        } else {
+          dot.className = 'h-2.5 w-2.5 rounded-full bg-slate-600 hover:bg-slate-400 transition-all duration-300';
+        }
+      });
+    }
+
+    // 體驗一：突襲關螢幕互動按鈕
+    function toggleBlackout() {
+      const overlay = document.getElementById('blackoutOverlay');
+      const btn = document.getElementById('blackoutBtn');
+      const isHidden = overlay.classList.contains('opacity-0');
+      if (isHidden) {
+        overlay.classList.remove('opacity-0', 'pointer-events-none');
+        btn.innerHTML = '<i class="fa-solid fa-eye"></i> 恢復解答';
+      } else {
+        overlay.classList.add('opacity-0', 'pointer-events-none');
+        btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i> 突襲關螢幕';
+      }
+    }
+
+    // 全螢幕切換
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // 鍵盤左右鍵與空白鍵控制
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      }
+    });
+
+    // 啟動
+    initDots();
+    updateUI();
+  </script>
+</body>
+</html>
